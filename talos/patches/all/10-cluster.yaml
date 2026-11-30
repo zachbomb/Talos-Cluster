@@ -1,0 +1,12 @@
+# Reproduces the live node (2026-11-30). Native Talos 1.14 documents (ClusterTool v5).
+machine:
+  certSANs:
+    - 127.0.0.1
+    - ${VIP}
+---
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+podSubnets:
+  - ${PODNET}
+serviceSubnets:
+  - ${SVCNET}

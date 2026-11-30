@@ -1,10 +1,12 @@
-# Install image = Image Factory schematic a627a843... (talconfig schematic: util-linux-tools,
-# iscsi-tools, qemu-guest-agent, gasket-driver, i915, intel-ucode, mei, thunderbolt,
-# nonfree-kmod-nvidia-lts, nvidia-container-toolkit-lts; extraKernelArgs net.ifnames=0).
-# If the extension list changes, get the new ID from factory.talos.dev and update it here.
-machine:
-  install:
-    diskSelector:
-      size: <= 2400GB
-    image: factory.talos.dev/metal-installer/a627a8434561940676dc38abec987116e7b34c8cb44c3b2c972a5c6a2c1825e9:${TALOS_VERSION}
-    wipe: false
+# Image Factory schematic a627a843... (extensions: util-linux-tools, iscsi-tools, qemu-guest-agent,
+# gasket-driver, i915, intel-ucode, mei, thunderbolt, nonfree-kmod-nvidia-lts,
+# nvidia-container-toolkit-lts; kernel arg net.ifnames=0). New extension list = new ID from
+# factory.talos.dev.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  image: factory.talos.dev/metal-installer/a627a8434561940676dc38abec987116e7b34c8cb44c3b2c972a5c6a2c1825e9:${TALOS_VERSION}
+provisioning:
+  diskSelector:
+    match: disk.size <= 2400u * GB && !disk.readonly && !disk.cdrom && disk.transport == "virtio"
+  wipe: false

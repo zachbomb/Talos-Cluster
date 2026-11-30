@@ -1,0 +1,11 @@
+# containerd 2 / config v3 keys. discard_unpacked_layers=false is required by Spegel.
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: containerd
+content: |
+  [plugins."io.containerd.cri.v1.images"]
+    discard_unpacked_layers = false
+  [plugins."io.containerd.cri.v1.runtime"]
+    enable_unprivileged_ports = true
+    enable_unprivileged_icmp = true
+    device_ownership_from_security_context = true

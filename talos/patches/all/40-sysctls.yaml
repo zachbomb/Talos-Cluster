@@ -1,0 +1,7 @@
+# Only these two are live. talconfig.yaml also listed 10Gb TCP tuning, inotify limits and
+# vm.nr_hugepages=1024 (reserves 2 GiB) that were never applied: decide separately.
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
+  net.core.bpf_jit_harden: "1"
+  user.max_user_namespaces: "11255"

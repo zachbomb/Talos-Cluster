@@ -1,0 +1,7 @@
+# etcd still lives in the v1alpha1 config on Talos 1.14 (moves to EtcdMemberConfig in 1.15).
+cluster:
+  etcd:
+    extraArgs:
+      listen-metrics-urls: http://0.0.0.0:2381
+      heartbeat-interval: "500"
+      election-timeout: "5000"

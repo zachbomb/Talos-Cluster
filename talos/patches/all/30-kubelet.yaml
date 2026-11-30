@@ -1,0 +1,24 @@
+apiVersion: v1alpha1
+kind: KubeletConfig
+extraArgs:
+  rotate-server-certificates: "true"
+config:
+  maxPods: 250
+  shutdownGracePeriod: 15s
+  shutdownGracePeriodCriticalPods: 10s
+  # #158: age-based image GC (percent-based GC never trips on the 2.2TB EPHEMERAL).
+  imageMaximumGCAge: 168h
+extraMounts:
+  - destination: /var/openebs/local
+    type: bind
+    source: /var/openebs/local
+    options: [bind, rshared, rw]
+  - destination: /var/lib/longhorn
+    type: bind
+    source: /var/lib/longhorn
+    options: [bind, rshared, rw]
+  # D3-S4510 SSD Longhorn hot tier (#158): nodes/k8s-control-1/30-uservolume-longhorn-ssd.yaml
+  - destination: /var/mnt/longhorn-ssd
+    type: bind
+    source: /var/mnt/longhorn-ssd
+    options: [bind, rshared, rw]
