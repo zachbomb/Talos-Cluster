@@ -30,7 +30,7 @@ spec:
     spec:
       chart: jellyfin
       # renovate: datasource=helm depName=jellyfin registryUrl=oci://oci.trueforge.org/truecharts
-      version: 25.3.6
+      version: 25.3.7
       sourceRef:
         kind: HelmRepository
         name: truecharts
