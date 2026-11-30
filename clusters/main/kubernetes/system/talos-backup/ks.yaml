@@ -11,6 +11,6 @@ spec:
   sourceRef:
     kind: GitRepository
     name: cluster
-  # decryption + substituteFrom (cluster-config/cluster-secrets) are injected by the
+  # decryption + substituteFrom (upgrade-settings/cluster-secrets) are injected by the
   # flux-entry patch (targets all Kustomizations), so ${S3ID}/${S3KEY}/${S3URL}/
   # ${S3PREFIX}/${CLUSTERNAME} resolve automatically.
