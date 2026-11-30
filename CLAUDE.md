@@ -16,21 +16,18 @@ The repository contains declarative infrastructure-as-code for a production home
 ### Cluster Management (ClusterTool)
 
 ```bash
-# ForgeTool (successor to ClusterTool, same config format)
-./forgetool cluster genconfig   # Generate Talos machine configurations
-./forgetool cluster init        # Initialize new cluster (first time setup)
-./forgetool info                # Print forgetool binary info
-./forgetool talos apply         # Apply Talos config to nodes
-./forgetool talos upgrade       # Upgrade Talos + Kubernetes
-./forgetool talos health        # Health check
-./forgetool encrypt             # Encrypt all files per .sops.yaml
-./forgetool decrypt             # Decrypt all files per .sops.yaml
-./forgetool checkcrypt          # Verify encryption compliance
-
-# Legacy ClusterTool (still works, same config)
-./clustertool genconfig         # Generate Talos machine configurations
-./clustertool init              # Initialize new cluster (first time setup)
-./clustertool info              # Print clustertool binary info
+# ClusterTool 4.x is THE tool for this repo (talhelper-style talconfig.yaml layout).
+#   - forgetool (3.0.2 local, 4.1.1 upstream, stalled since May 2026) rejects current Talos versions.
+#   - ClusterTool 5.x (Nov 2026) replaced talconfig.yaml with native Talos config + talos/clustertool.yaml
+#     and has NO migration path (upstream recommends a fresh bootstrap). Do not upgrade to 5.x in place.
+./clustertool genconfig         # Generate Talos machine configs (DECRYPTS SOPS files in place: run checkcrypt/encrypt after)
+./clustertool talos apply       # Apply Talos config to nodes (a full apply can REBOOT; see memory/apply-drift notes)
+./clustertool talos upgrade     # Upgrade Talos + Kubernetes
+./clustertool talos health      # Health check
+./clustertool encrypt           # Encrypt all files per .sops.yaml (auto-stages them: reset the index before a targeted commit)
+./clustertool decrypt           # Decrypt all files per .sops.yaml
+./clustertool checkcrypt        # Verify encryption compliance
+./clustertool info              # Print binary info
 ```
 
 ### Secrets Management (SOPS)
