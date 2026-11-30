@@ -27,6 +27,7 @@ spec:
       enabled: true
       type: Deployment
     securityContext:
-      readOnlyRootFilesystem: false
+      container:
+        readOnlyRootFilesystem: false
     podOptions:
       hostUsers: true

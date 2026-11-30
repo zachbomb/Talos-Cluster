@@ -27,15 +27,15 @@ spec:
   values:
     workload:
       main:
-        autoscaling:
-          vpa:
-            enabled: false
-        resources:
-          requests:
-            memory: 128Mi
-            cpu: 10m
-          limits:
-            memory: 512Mi
-            cpu: 200m
+        podSpec:
+          containers:
+            main:
+              resources:
+                requests:
+                  memory: 128Mi
+                  cpu: 10m
+                limits:
+                  memory: 512Mi
+                  cpu: 200m
     podOptions:
       hostUsers: true

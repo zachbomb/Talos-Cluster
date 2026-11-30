@@ -63,7 +63,8 @@ spec:
           hostUsers: true
 
     securityContext:
-      readOnlyRootFilesystem: false
+      container:
+        readOnlyRootFilesystem: false
 
     autoscaling:
       vpa:

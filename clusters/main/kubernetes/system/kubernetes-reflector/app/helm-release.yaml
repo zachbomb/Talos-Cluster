@@ -35,15 +35,14 @@ spec:
         enabled: true
         podSpec:
           hostUsers: true
-        autoscaling:
-          vpa:
-            enabled: false
-        resources:
-          requests:
-            memory: 128Mi
-            cpu: 10m
-          limits:
-            memory: 512Mi
-            cpu: 200m
-    securityContext:
-      readOnlyRootFilesystem: false
+          containers:
+            main:
+              resources:
+                requests:
+                  memory: 128Mi
+                  cpu: 10m
+                limits:
+                  memory: 512Mi
+                  cpu: 200m
+              securityContext:
+                readOnlyRootFilesystem: false
