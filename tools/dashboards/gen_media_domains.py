@@ -64,7 +64,7 @@ from dashlib import (  # noqa: E402
     gauge_floor, row, stat, stat_floor, state_timeline, table, timeseries)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "../../clusters/main/kubernetes/system/"
+OUT = os.path.join(HERE, "../../kubernetes/system/"
                          "kube-prometheus-stack/app")
 
 SEAM = ("Live playback of this content is on Media - Streaming; sessions "

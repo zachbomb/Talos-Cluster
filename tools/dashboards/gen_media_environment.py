@@ -213,7 +213,7 @@ if __name__ == "__main__":
                        "shared stage (Streaming/Downloaders).")
     out = os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
-        "../../clusters/main/kubernetes/system/kube-prometheus-stack/app/"
+        "../../kubernetes/system/kube-prometheus-stack/app/"
         "grafana-dashboard-media-environment.yaml")
     # Render BEFORE opening the file: emit_configmap refuses bad output by
     # raising, and open(path, "w") truncates immediately - the naive

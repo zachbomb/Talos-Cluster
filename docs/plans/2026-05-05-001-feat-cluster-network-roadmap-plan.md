@@ -29,13 +29,13 @@ Cilium BGP wasn't on the table when the cluster was first stood up (memory note:
 ## Requirements
 
 - R1. After Phase A, Traefik must see the real LAN/VPN client IP, not a SNAT'd node IP — verified by checking `X-Forwarded-For` lookups in CrowdSec logs and Traefik access logs.
-- R2. After Phase A, the deferred `internal-secure-chain` middleware (already created at `clusters/main/kubernetes/core/traefik/app/middleware-internal-secure-chain.yaml`) can be applied to internal-service ingresses without breaking LAN access.
+- R2. After Phase A, the deferred `internal-secure-chain` middleware (already created at `kubernetes/core/traefik/app/middleware-internal-secure-chain.yaml`) can be applied to internal-service ingresses without breaking LAN access.
 - R3. After Phase B, no SFP+ port reports `stp_state: discarding` for ≥24 hours under normal load. LAG bonded interfaces show traffic distributed across member ports.
 - R4. After Phase C, SonarQube admin UI loads at `https://sonarqube.sf.wethecommon.com` (LAN/VPN only — split-horizon DNS), backed by CNPG, persists data across pod restart, and `/sonarqube:sonar-integrate` `4.a` flow completes.
 - R5. After Phase C, a baseline scan of `scripts/` reports its findings to the SonarQube project.
 - R6. After Phase D, `kubectl logs -n networking pihole-k8s` and the Pi-hole admin diagnosis page show zero "list inaccessible during last gravity run" errors.
 - R7. No service downtime > 30s during any phase. (Phase A is the only realistic risk; rollback plan must be inline.)
-- R8. All changes must follow the repo's GitOps model — declarative manifests in `clusters/main/kubernetes/`, Flux reconciliation, SOPS for secrets per `.sops.yaml`. No imperative `kubectl apply` for persistent state.
+- R8. All changes must follow the repo's GitOps model — declarative manifests in `kubernetes/`, Flux reconciliation, SOPS for secrets per `.sops.yaml`. No imperative `kubectl apply` for persistent state.
 
 ---
 
@@ -56,12 +56,12 @@ Cilium BGP wasn't on the table when the cluster was first stood up (memory note:
 
 ### Relevant Code and Patterns
 
-- **HelmRelease + Flux Kustomization**: every cluster app follows `clusters/main/kubernetes/<layer>/<app>/{ks.yaml, app/{kustomization.yaml, helm-release.yaml, namespace.yaml, ...}}`. See `clusters/main/kubernetes/system/goodmem/` for the freshest example (CNPG + ingress + secret + namespace).
-- **CNPG cluster pattern**: 3 working examples — `clusters/main/kubernetes/apps/triparr-bot/app/cnpg-cluster.yaml`, `clusters/main/kubernetes/apps/ollama/app/cnpg-cluster.yaml`, `clusters/main/kubernetes/system/goodmem/app/cnpg-cluster.yaml`. Use `pgvector/pgvector:pg17` only via `imageName` workarounds (goodmem uses `tensorchord/cloudnative-vectorchord:18-1.1.1`); for SonarQube the default CNPG postgres image is fine — no vector extension needed.
-- **MetalLB current**: TrueCharts `metallb-config` chart at `clusters/main/kubernetes/core/metallb-config/app/helm-release.yaml`. Single L2Advertisement covers all 53 services in pool `192.168.10.193-254`.
-- **Cilium current**: deployed via `clusters/main/kubernetes/system/cilium/` with kubeProxyReplacement enabled. **No BGP CRDs configured yet** — clean greenfield for Phase A.
-- **Internal-allowlist middleware**: already written at `clusters/main/kubernetes/core/traefik/app/middleware-internal-allowlist.yaml` (created during Phase 2 of lockdown plan, not yet applied to ingresses).
-- **Internal-secure-chain middleware**: at `clusters/main/kubernetes/core/traefik/app/middleware-internal-secure-chain.yaml` — bouncer + internal-allowlist.
+- **HelmRelease + Flux Kustomization**: every cluster app follows `kubernetes/<layer>/<app>/{ks.yaml, app/{kustomization.yaml, helm-release.yaml, namespace.yaml, ...}}`. See `kubernetes/system/goodmem/` for the freshest example (CNPG + ingress + secret + namespace).
+- **CNPG cluster pattern**: 3 working examples — `kubernetes/apps/triparr-bot/app/cnpg-cluster.yaml`, `kubernetes/apps/ollama/app/cnpg-cluster.yaml`, `kubernetes/system/goodmem/app/cnpg-cluster.yaml`. Use `pgvector/pgvector:pg17` only via `imageName` workarounds (goodmem uses `tensorchord/cloudnative-vectorchord:18-1.1.1`); for SonarQube the default CNPG postgres image is fine — no vector extension needed.
+- **MetalLB current**: TrueCharts `metallb-config` chart at `kubernetes/core/metallb-config/app/helm-release.yaml`. Single L2Advertisement covers all 53 services in pool `192.168.10.193-254`.
+- **Cilium current**: deployed via `kubernetes/system/cilium/` with kubeProxyReplacement enabled. **No BGP CRDs configured yet** — clean greenfield for Phase A.
+- **Internal-allowlist middleware**: already written at `kubernetes/core/traefik/app/middleware-internal-allowlist.yaml` (created during Phase 2 of lockdown plan, not yet applied to ingresses).
+- **Internal-secure-chain middleware**: at `kubernetes/core/traefik/app/middleware-internal-secure-chain.yaml` — bouncer + internal-allowlist.
 - **Pi-hole API auth**: established pattern from `internal-vs-external-services-lockdown.md` execution log — `PIHOLE_BARE_METAL_PASS` from `clusterenv.yaml`, POST `/api/auth`, then PUT `/api/config/dns/hosts/<entry>` or DELETE for blocklists.
 - **UniFi LAG script**: `scripts/unifi-lag-config.sh` (gitignored; lives locally) — supports `check | d1 [--apply] | d2 [--apply]`. D1 = 4+2-port LAG with sequential-port verification. D2 = pull redundant cables, single uplink only.
 
@@ -182,7 +182,7 @@ AFTER (Cilium BGP):
 ### Phase C deployment shape
 
 ```
-clusters/main/kubernetes/system/sonarqube/
+kubernetes/system/sonarqube/
 ├── ks.yaml
 └── app/
     ├── namespace.yaml
@@ -200,7 +200,7 @@ clusters/main/kubernetes/system/sonarqube/
 
 ```
 docs/plans/2026-05-05-001-feat-cluster-network-roadmap-plan.md   # this plan
-clusters/main/kubernetes/system/sonarqube/                        # new — Phase C
+kubernetes/system/sonarqube/                        # new — Phase C
 ├── ks.yaml
 ├── README.md
 └── app/
@@ -211,13 +211,13 @@ clusters/main/kubernetes/system/sonarqube/                        # new — Phas
     ├── ingress.yaml
     ├── sonarqube-secret.secret.yaml
     └── kustomization.yaml
-clusters/main/kubernetes/system/cilium/app/                       # modified — Phase A
+kubernetes/system/cilium/app/                       # modified — Phase A
 ├── helm-release.yaml                                              # add bgpControlPlane.enabled: true
 ├── bgp-cluster-config.yaml                                        # new
 ├── bgp-peer-config.yaml                                           # new
 ├── bgp-advertisement.yaml                                         # new
 └── kustomization.yaml                                             # add 3 new resources
-clusters/main/kubernetes/core/metallb-config/app/                 # modified — Phase A cutover
+kubernetes/core/metallb-config/app/                 # modified — Phase A cutover
 └── helm-release.yaml                                              # remove L2Advertisements section
 ```
 
@@ -238,7 +238,7 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 **Dependencies:** None.
 
 **Files:**
-- Modify: `clusters/main/kubernetes/system/cilium/app/helm-release.yaml`
+- Modify: `kubernetes/system/cilium/app/helm-release.yaml`
 
 **Approach:**
 - Add `bgpControlPlane: { enabled: true }` to values block.
@@ -246,7 +246,7 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 - Reconcile via Flux; verify Cilium agents restart cleanly without reporting BGP config errors (no peer is configured yet, so they should start idle).
 
 **Patterns to follow:**
-- Existing `clusters/main/kubernetes/system/cilium/app/helm-release.yaml` value structure.
+- Existing `kubernetes/system/cilium/app/helm-release.yaml` value structure.
 
 **Test scenarios:**
 - Happy path: `kubectl get pods -n kube-system -l k8s-app=cilium` shows all pods Ready after Helm reconcile.
@@ -299,10 +299,10 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 **Dependencies:** U1, U2.
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/cilium/app/bgp-cluster-config.yaml` (`CiliumBGPClusterConfig` referencing AS 64512 and a node selector that matches the Talos control-plane node)
-- Create: `clusters/main/kubernetes/system/cilium/app/bgp-peer-config.yaml` (`CiliumBGPPeerConfig` for the UDM neighbor)
-- Create: `clusters/main/kubernetes/system/cilium/app/bgp-advertisement.yaml` (`CiliumBGPAdvertisement` selecting Service objects with `type=LoadBalancer` and advertising assigned IPs as `/32`)
-- Modify: `clusters/main/kubernetes/system/cilium/app/kustomization.yaml` (add the 3 new resources)
+- Create: `kubernetes/system/cilium/app/bgp-cluster-config.yaml` (`CiliumBGPClusterConfig` referencing AS 64512 and a node selector that matches the Talos control-plane node)
+- Create: `kubernetes/system/cilium/app/bgp-peer-config.yaml` (`CiliumBGPPeerConfig` for the UDM neighbor)
+- Create: `kubernetes/system/cilium/app/bgp-advertisement.yaml` (`CiliumBGPAdvertisement` selecting Service objects with `type=LoadBalancer` and advertising assigned IPs as `/32`)
+- Modify: `kubernetes/system/cilium/app/kustomization.yaml` (add the 3 new resources)
 
 **Approach:**
 - Reference Stonegarden's UDM walkthrough for the CRD shape; verify against current Cilium docs.
@@ -329,7 +329,7 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 **Dependencies:** U3.
 
 **Files:**
-- Modify: `clusters/main/kubernetes/core/metallb-config/app/helm-release.yaml` — add a per-service or per-IP exclusion from L2Advertisement scope. (Current chart syntax may not support per-IP; if not, fall back to temporarily moving the test IP into a separate ipAddressPool that's only Cilium-advertised.)
+- Modify: `kubernetes/core/metallb-config/app/helm-release.yaml` — add a per-service or per-IP exclusion from L2Advertisement scope. (Current chart syntax may not support per-IP; if not, fall back to temporarily moving the test IP into a separate ipAddressPool that's only Cilium-advertised.)
 
 **Approach:**
 - Pilot service: `monitoring/uptime-kuma` (uptime.sf — internal, low-traffic, easy to test).
@@ -358,7 +358,7 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 **Dependencies:** U4 (pilot success).
 
 **Files:**
-- Modify: `clusters/main/kubernetes/core/metallb-config/app/helm-release.yaml` — remove the `L2Advertisements:` section.
+- Modify: `kubernetes/core/metallb-config/app/helm-release.yaml` — remove the `L2Advertisements:` section.
 
 **Approach:**
 - Time the change for low-traffic window.
@@ -387,8 +387,8 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 **Dependencies:** U5.
 
 **Files:**
-- Modify (each is a TrueCharts helm-release `values.ingress.main.integrations.traefik.middlewares` block): the 29 internal services across `clusters/main/kubernetes/{apps,core,system,networking}/`. See `docs/plans/internal-vs-external-services-lockdown.md` for the full enumeration.
-- Modify: `clusters/main/kubernetes/core/traefik/app/middleware-internal-allowlist.yaml` — confirm `ipStrategy.depth: 1` is correct now that real IPs are visible.
+- Modify (each is a TrueCharts helm-release `values.ingress.main.integrations.traefik.middlewares` block): the 29 internal services across `kubernetes/{apps,core,system,networking}/`. See `docs/plans/internal-vs-external-services-lockdown.md` for the full enumeration.
+- Modify: `kubernetes/core/traefik/app/middleware-internal-allowlist.yaml` — confirm `ipStrategy.depth: 1` is correct now that real IPs are visible.
 
 **Approach:**
 - Programmatic: write a small script (`scripts/apply-internal-chain.sh`) that, for each internal-service helm-release.yaml, ensures `middlewares: [{name: internal-secure-chain, namespace: traefik}]` is set. Or do manually (~30 files).
@@ -502,19 +502,19 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 **Dependencies:** None (independent of A and B).
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/sonarqube/app/cnpg-cluster.yaml`
-- Create: `clusters/main/kubernetes/system/sonarqube/app/cnpg-barman.yaml`
-- Create: `clusters/main/kubernetes/system/sonarqube/app/namespace.yaml`
+- Create: `kubernetes/system/sonarqube/app/cnpg-cluster.yaml`
+- Create: `kubernetes/system/sonarqube/app/cnpg-barman.yaml`
+- Create: `kubernetes/system/sonarqube/app/namespace.yaml`
 
 **Approach:**
-- Copy `clusters/main/kubernetes/system/goodmem/app/cnpg-cluster.yaml` as template; change name to `sonarqube-db`, drop the pgvector image (use default `ghcr.io/cloudnative-pg/postgresql:17.5-bookworm`).
+- Copy `kubernetes/system/goodmem/app/cnpg-cluster.yaml` as template; change name to `sonarqube-db`, drop the pgvector image (use default `ghcr.io/cloudnative-pg/postgresql:17.5-bookworm`).
 - DB owner `sonarqube_user`, database `sonarqube`, postInitSQL: `CREATE EXTENSION IF NOT EXISTS "uuid-ossp"` (SonarQube uses UUIDs).
 - Storage 10Gi (SonarQube's own data is in PVC, just the metadata is in Postgres).
 - Backup `s3://cnpg-sonarqube/`, daily 03:30 (avoid 03:00 collision with goodmem).
 
 **Patterns to follow:**
-- `clusters/main/kubernetes/system/goodmem/app/cnpg-{cluster,barman}.yaml`
-- `clusters/main/kubernetes/apps/triparr-bot/app/cnpg-{cluster,barman}.yaml`
+- `kubernetes/system/goodmem/app/cnpg-{cluster,barman}.yaml`
+- `kubernetes/apps/triparr-bot/app/cnpg-{cluster,barman}.yaml`
 
 **Test scenarios:**
 - Happy path: `kubectl get cluster.postgresql.cnpg.io -n sonarqube sonarqube-db` reports phase `Cluster in healthy state`.
@@ -535,11 +535,11 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 **Dependencies:** U10.
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/sonarqube/ks.yaml` (Flux Kustomization, points to `app/`)
-- Create: `clusters/main/kubernetes/system/sonarqube/app/helm-release.yaml`
-- Create: `clusters/main/kubernetes/system/sonarqube/app/sonarqube-secret.secret.yaml` (SOPS-encrypted; contains `SONARQUBE_ADMIN_PASS`)
-- Create: `clusters/main/kubernetes/system/sonarqube/app/kustomization.yaml`
-- Modify: `clusters/main/kubernetes/system/kustomization.yaml` — add `- sonarqube/ks.yaml`
+- Create: `kubernetes/system/sonarqube/ks.yaml` (Flux Kustomization, points to `app/`)
+- Create: `kubernetes/system/sonarqube/app/helm-release.yaml`
+- Create: `kubernetes/system/sonarqube/app/sonarqube-secret.secret.yaml` (SOPS-encrypted; contains `SONARQUBE_ADMIN_PASS`)
+- Create: `kubernetes/system/sonarqube/app/kustomization.yaml`
+- Modify: `kubernetes/system/kustomization.yaml` — add `- sonarqube/ks.yaml`
 
 **Approach:**
 - HelmRepository: add `https://SonarSource.github.io/helm-chart-sonarqube` to flux-system if not present.
@@ -555,8 +555,8 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 - Keep `service.type: ClusterIP` — Traefik handles external access in U12.
 
 **Patterns to follow:**
-- `clusters/main/kubernetes/system/goodmem/app/helm-release.yaml` (vendor-direct chart + envFrom secret pattern)
-- `clusters/main/kubernetes/core/ddns-cloudflare/app/ddns-secret.secret.yaml` (SOPS secret pattern)
+- `kubernetes/system/goodmem/app/helm-release.yaml` (vendor-direct chart + envFrom secret pattern)
+- `kubernetes/core/ddns-cloudflare/app/ddns-secret.secret.yaml` (SOPS secret pattern)
 
 **Test scenarios:**
 - Happy path: `kubectl rollout status deploy -n sonarqube sonarqube-sonarqube --timeout=300s` succeeds. Pod ready.
@@ -578,9 +578,9 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 **Dependencies:** U11.
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/sonarqube/app/ingress.yaml`
+- Create: `kubernetes/system/sonarqube/app/ingress.yaml`
 - Modify: Pi-hole `.3` via API (add A record `192.168.10.196 sonarqube.sf.wethecommon.com`)
-- Modify: `clusters/main/kubernetes/core/blocky/app/helm-release.yaml` — add to customDNS mapping
+- Modify: `kubernetes/core/blocky/app/helm-release.yaml` — add to customDNS mapping
 - Modify: Cloudflare DNS — add A `sonarqube.sf.wethecommon.com` → `192.168.10.196` unproxied (split-horizon)
 
 **Approach:**
@@ -589,7 +589,7 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 - Tunnel ingress allowlist (`docs/plans/internal-vs-external-services-lockdown.md` final state): **do not add sonarqube.sf to the list** — confirm via `cf-internal-lockdown.py` style audit that catch-all 404 still applies.
 
 **Patterns to follow:**
-- `clusters/main/kubernetes/system/goodmem/app/ingress.yaml` (recently created, same internal-only pattern)
+- `kubernetes/system/goodmem/app/ingress.yaml` (recently created, same internal-only pattern)
 
 **Test scenarios:**
 - Happy path: `dig @192.168.10.3 +short sonarqube.sf.wethecommon.com` → `192.168.10.196`.
@@ -613,7 +613,7 @@ Other Phases (B, D) modify existing files in place — no new directory structur
 **Dependencies:** U12.
 
 **Files:**
-- No repo file. Manual user step + a written runbook entry in `clusters/main/kubernetes/system/sonarqube/README.md` documenting the bootstrap path.
+- No repo file. Manual user step + a written runbook entry in `kubernetes/system/sonarqube/README.md` documenting the bootstrap path.
 
 **Approach:**
 - Open `https://sonarqube.sf.wethecommon.com` from LAN, log in `admin/admin`, change to the SOPS-stored admin password.
@@ -779,7 +779,7 @@ Estimated wall-clock: 15 minutes.
 ## Documentation Plan
 
 - After U6, update `docs/plans/internal-vs-external-services-lockdown.md` to mark Phase 3 (IP allowlist middleware) as ✅ DONE and link to this plan's U6.
-- After C, write `clusters/main/kubernetes/system/sonarqube/README.md` capturing the bootstrap procedure (admin password reset + token + `sonar integrate claude`).
+- After C, write `kubernetes/system/sonarqube/README.md` capturing the bootstrap procedure (admin password reset + token + `sonar integrate claude`).
 - After Phase A, update memory note `project_unifi_optimization.md` (or create a new memory file) with the new BGP-based architecture so future sessions know not to re-suggest proxyProtocol.
 
 ---
@@ -799,6 +799,6 @@ Estimated wall-clock: 15 minutes.
 - Origin context: this session's conversation thread following `internal-vs-external-services-lockdown.md` completion.
 - Prior plans: [`docs/plans/internal-vs-external-services-lockdown.md`](../plans/internal-vs-external-services-lockdown.md) (Phase 3 deferred from there is finalized in U6 here).
 - Prior research: `~/.claude/plans/smooth-napping-steele.md` (Apr 27 STP research; superseded by this plan).
-- Existing patterns: `clusters/main/kubernetes/system/goodmem/`, `clusters/main/kubernetes/apps/triparr-bot/`, `clusters/main/kubernetes/core/traefik/app/middleware-*.yaml`.
+- Existing patterns: `kubernetes/system/goodmem/`, `kubernetes/apps/triparr-bot/`, `kubernetes/core/traefik/app/middleware-*.yaml`.
 - External: [Cilium BGP docs](https://docs.cilium.io/en/latest/network/bgp/), [Stonegarden BGP+UniFi walkthrough](https://blog.stonegarden.dev/articles/2025/11/bgp-cilium-unifi/), [Ubiquiti BGP support](https://help.ui.com/hc/en-us/articles/16271338193559-UniFi-Border-Gateway-Protocol-BGP), [SonarSource Helm chart](https://github.com/SonarSource/helm-chart-sonarqube), [SonarQube external DB customization](https://docs.sonarsource.com/sonarqube-community-build/server-installation/on-kubernetes-or-openshift/customizing-helm-chart).
 - Local script: `scripts/unifi-lag-config.sh` (D1 strategy implementation, gitignored).

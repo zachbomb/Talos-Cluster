@@ -173,7 +173,7 @@ kubectl get pods -A | grep -E "ContainerCreating|0/[0-9]+\s+Init"
 
 | Mitigation | Where | Effect |
 |---|---|---|
-| CSI sidecars at 2 replicas | `clusters/main/kubernetes/system/longhorn/app/helm-release.yaml` | Apiserver blip no longer cascades to mass CSI restart |
+| CSI sidecars at 2 replicas | `kubernetes/system/longhorn/app/helm-release.yaml` | Apiserver blip no longer cascades to mass CSI restart |
 | Weekly instance-manager rotation | `instance-manager-rotation-cronjob.yaml` | Bounds iSCSI state accumulation to 7 days |
 | PrometheusRules | `prometheus-rules.yaml` | Faulted/stuck/restart-storm alerts within 2-5 min |
 | This runbook | `docs/runbooks/longhorn-recovery.md` | Diagnostic path no longer tribal |

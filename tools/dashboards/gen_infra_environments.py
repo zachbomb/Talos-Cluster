@@ -31,7 +31,7 @@ from dashlib import (  # noqa: E402
     row, stat, stat_floor, timeseries)
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                   "../../clusters/main/kubernetes/system/"
+                   "../../kubernetes/system/"
                    "kube-prometheus-stack/app")
 
 # =====================================================  STORAGE  ============

@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Repository Overview
 
 This is a **Talos Linux Kubernetes cluster** managed through **GitOps** using:
-- **Talos Linux** - Immutable Kubernetes OS (version in `clusters/main/talos/talconfig.yaml`)
+- **Talos Linux** - Immutable Kubernetes OS (version in `talos/talconfig.yaml`)
 - **Flux CD** - GitOps continuous delivery
 - **ClusterTool** - Cluster lifecycle management (binary at repo root, gitignored)
 
@@ -64,7 +64,7 @@ For Talos config changes: edit `talconfig.yaml` or patches, run `./clustertool g
 
 ### Deployment Layers (Initialization Order)
 
-Manifests live in `clusters/main/kubernetes/` organized in 6 dependency layers:
+Manifests live in `kubernetes/` organized in 6 dependency layers:
 
 1. **flux-system** - Flux CD bootstrap, secrets
 2. **kube-system** - CNI (Cilium), metrics-server, device plugins
@@ -105,7 +105,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: clusters/main/kubernetes/<layer>/<app-name>/app
+  path: kubernetes/<layer>/<app-name>/app
   prune: true
   sourceRef:
     kind: GitRepository
@@ -171,8 +171,8 @@ Located in `scripts/` (gitignored). Run from repo root:
 ## Critical Files
 
 - **clusters/main/clusterenv.yaml** - All cluster variables (SOPS encrypted, single source of truth)
-- **clusters/main/talos/talconfig.yaml** - Talos cluster definition (versions, nodes, patches)
-- **clusters/main/kubernetes/flux-entry.yaml** - Root Flux Kustomization
+- **talos/talconfig.yaml** - Talos cluster definition (versions, nodes, patches)
+- **kubernetes/flux-entry.yaml** - Root Flux Kustomization
 - **.sops.yaml** - Encryption rules (DO NOT MODIFY without careful consideration)
 - **age.agekey** - Encryption key (NEVER COMMIT, gitignored)
 

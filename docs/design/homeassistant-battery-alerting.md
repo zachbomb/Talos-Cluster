@@ -3,7 +3,7 @@
 **Status: implemented via Prometheus.** This is not an HA-native automation
 proposal awaiting the operator to paste it into `/config` — the working rules
 already live at
-`clusters/main/kubernetes/system/kube-prometheus-stack/app/prometheusrule-homeassistant.yaml`
+`kubernetes/system/kube-prometheus-stack/app/prometheusrule-homeassistant.yaml`
 and are deployed through this repo's normal Flux/GitOps path. This document
 records why that route was chosen over an HA automation, the retirement list
 the thresholds were built against, and the verification evidence.
@@ -166,7 +166,7 @@ redundant state to keep in sync.
 ## Verification
 
 ```
-promtool test rules clusters/main/kubernetes/system/kube-prometheus-stack/app/promtool-tests/battery-staleness-test.yaml
+promtool test rules kubernetes/system/kube-prometheus-stack/app/promtool-tests/battery-staleness-test.yaml
 ```
 
 Fixtures cover: Front Door Lock declining through the warning threshold and

@@ -13,7 +13,7 @@ All three are independent of the Discord/Notifiarr/Alertmanager sink, satisfying
 ## Prerequisites
 
 - uptime-kuma is running at `http://uptime-kuma.monitoring.svc.cluster.local:3001`
-  (see `clusters/main/kubernetes/system/uptime-kuma/`).
+  (see `kubernetes/system/uptime-kuma/`).
 - Pushover or ntfy account with API credentials.
 - Access to the uptime-kuma admin UI (LAN-internal, behind `internal-secure-chain`).
 

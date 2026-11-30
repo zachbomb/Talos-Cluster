@@ -25,7 +25,7 @@ set -euo pipefail
 
 MODE=${1:-dry-run}
 NODE=${TALOS_NODE:-192.168.10.89}
-TALOSCONFIG=${TALOSCONFIG:-clusters/main/talos/generated/talosconfig}
+TALOSCONFIG=${TALOSCONFIG:-talos/generated/talosconfig}
 
 if [ "$MODE" != "dry-run" ] && [ "$MODE" != "apply" ]; then
   echo "Usage: $0 [dry-run|apply]" >&2

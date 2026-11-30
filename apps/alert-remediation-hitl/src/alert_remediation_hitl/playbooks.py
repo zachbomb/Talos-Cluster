@@ -1,7 +1,7 @@
 """Playbook registry + Kubernetes Job dispatcher.
 
 Playbooks are YAML manifests under
-clusters/main/kubernetes/system/alert-remediation/app/playbook-*.yaml.
+kubernetes/system/alert-remediation/app/playbook-*.yaml.
 They register themselves via a `remediation: <name>` label match. Receivers
 load the playbook-registry ConfigMap at startup and dispatch by name.
 """

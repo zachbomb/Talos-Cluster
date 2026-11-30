@@ -1,14 +1,14 @@
 ---
 paths:
-- clusters/main/kubernetes/core/traefik/**
-- clusters/main/kubernetes/core/crowdsec/**
+- kubernetes/core/traefik/**
+- kubernetes/core/crowdsec/**
 ---
 
 # Traefik (Upstream Chart v39+)
 - **Chart source**: Upstream `traefik/traefik` (v39+). IngressClass `traefik` is default.
 - **Container ports**: 8000 (web), 8443 (websecure), 8080 (dashboard/API) — NOT 80/443/9000. Use container ports in NetworkPolicies.
 - **Plugin storage**: Use `experimental.plugins` chart values to auto-create `/plugins-storage` volume. `additionalArguments` alone does not create the volume.
-- **Middlewares**: Standalone CRD manifests in `clusters/main/kubernetes/core/traefik/app/middleware-*.yaml`, not via Helm values.
+- **Middlewares**: Standalone CRD manifests in `kubernetes/core/traefik/app/middleware-*.yaml`, not via Helm values.
 - **`externalTrafficPolicy: Cluster`** (not Local — Local breaks with Cilium on single-node).
 
 # CrowdSec + Traefik Bouncer

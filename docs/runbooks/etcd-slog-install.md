@@ -29,7 +29,7 @@ Longhorn instance-manager → mass single-replica volume re-attach storm. See
 
 **What's already in place (do NOT re-do):**
 - Talos `cluster.etcd.extraArgs`: `heartbeat-interval=500`, `election-timeout=5000`
-  (`clusters/main/talos/patches/controlplane.yaml`) — *tolerance*, not a fix.
+  (`talos/patches/controlplane.yaml`) — *tolerance*, not a fix.
 - VM disk `cache=writeback` (task #156) — already the fast safe option for this pool.
 - Longhorn `instanceManagerPodLivenessProbeTimeout=30` — caps each spike's blast
   radius to a ~8-min self-heal, but does nothing for the spikes themselves.

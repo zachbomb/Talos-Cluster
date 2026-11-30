@@ -25,7 +25,7 @@ The March 2026 NetworkPolicy rollout (8 app namespaces, ingress-only default-den
           kubernetes.io/metadata.name: cloudnative-pg
 ```
 
-Files: `clusters/main/kubernetes/apps/network-policies/app/{media,triparr-bot,ollama}-netpol.yaml`. Shipped in PR #4278 (2026-06-10).
+Files: `kubernetes/apps/network-policies/app/{media,triparr-bot,ollama}-netpol.yaml`. Shipped in PR #4278 (2026-06-10).
 
 **Detection:** to find all CNPG clusters that are silently degraded:
 ```bash

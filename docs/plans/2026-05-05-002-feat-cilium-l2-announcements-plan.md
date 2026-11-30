@@ -65,7 +65,7 @@ Reference: [Cilium docs — Layer 2 Announcements](https://docs.cilium.io/en/sta
 
 ## Key Cilium configuration (proposed)
 
-### Helm-release additions to `clusters/main/kubernetes/kube-system/cilium/app/helm-release.yaml`
+### Helm-release additions to `kubernetes/kube-system/cilium/app/helm-release.yaml`
 
 ```yaml
 values:
@@ -152,7 +152,7 @@ The MetalLB L2 path can be re-enabled in <30 seconds by re-adding the
 restarts cleanly, no service traffic disrupted (MetalLB L2 still active in
 parallel).
 
-**Files:** Modify `clusters/main/kubernetes/kube-system/cilium/app/helm-release.yaml`
+**Files:** Modify `kubernetes/kube-system/cilium/app/helm-release.yaml`
 
 **Verification:**
 - `kubectl get cm cilium-config -n kube-system -o jsonpath='{.data.enable-l2-announcements}'` → `true`
@@ -166,8 +166,8 @@ parallel).
 effect because MetalLB is still answering first. Useful as dry-run setup.
 
 **Files:**
-- Create `clusters/main/kubernetes/kube-system/cilium/app/l2-announcement-policy.yaml`
-- Modify `clusters/main/kubernetes/kube-system/cilium/app/kustomization.yaml`
+- Create `kubernetes/kube-system/cilium/app/l2-announcement-policy.yaml`
+- Modify `kubernetes/kube-system/cilium/app/kustomization.yaml`
 
 **Verification:**
 - `kubectl get ciliuml2announcementpolicy -A` shows the policy
@@ -197,7 +197,7 @@ If verification fails, fix policy/interface before proceeding.
 metallb-config helm-release. This time Cilium L2 is the safety net, not UDM
 proxy ARP.
 
-**Files:** Modify `clusters/main/kubernetes/core/metallb-config/app/helm-release.yaml`
+**Files:** Modify `kubernetes/core/metallb-config/app/helm-release.yaml`
 
 **Verification:**
 - `kubectl get l2advertisements.metallb.io -A` empty

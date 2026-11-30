@@ -27,7 +27,7 @@ paths = [
   '''.*\.secret\.ya?ml$''',
   '''.*clusterenv\.ya?ml$''',
   '''.*talsecret\.ya?ml$''',
-  '''clusters/main/talos/patches/.*\.secret\.ya?ml$''',
+  '''talos/patches/.*\.secret\.ya?ml$''',
   # planning docs discuss "application public key" in prose (no real secrets)
   '''docs/plans/.*\.md$''',
   # config backup with literal placeholder values (weatherapikey, etc.)

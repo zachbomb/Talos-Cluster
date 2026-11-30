@@ -6,7 +6,7 @@
 # every docs/manifest commit. clustertool's `checkcrypt` is not a drop-in: it
 # scans the whole working tree and would false-fail on the intentionally
 # cleartext, gitignored sops-age bootstrap secret
-# (clusters/main/kubernetes/flux-system/flux/sopssecret.secret.yaml).
+# (kubernetes/flux-system/flux/sopssecret.secret.yaml).
 #
 # This hook checks ONLY staged files matching a .sops.yaml path rule, and passes
 # cleanly when none are staged. A file counts as encrypted iff it carries an
@@ -21,7 +21,7 @@
 set -eu
 
 # Path rules mirrored from .sops.yaml creation_rules (keep in sync if it changes).
-secret_path_re='^clusters.*kubernetes.*values\.ya?ml$|\.secret\.ya?ml$|(^|/)clusterenv\.yaml$|(^|/)talsecret\.yaml$|^clusters/main/talos/patches/.*\.secret\.ya?ml$'
+secret_path_re='^clusters.*kubernetes.*values\.ya?ml$|\.secret\.ya?ml$|(^|/)clusterenv\.yaml$|(^|/)talsecret\.yaml$|^talos/patches/.*\.secret\.ya?ml$'
 
 # Only added/copied/modified staged files (skip deletions).
 staged=$(git diff --cached --name-only --diff-filter=ACM || true)

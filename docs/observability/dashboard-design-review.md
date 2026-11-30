@@ -262,7 +262,7 @@ Needs live verification before commit (in addition to the standing validate-ever
 Two distinct populations with different owners and different fixes:
 
 - **~34 chart-bundled boards** from kube-prometheus-stack (`grafana.defaultDashboardsEnabled: true` in `helm-release.yaml`): the k8s mixin set (apiserver, kubelet, namespace/pod resources, etcd, prometheus, alertmanager...), plus node-exporter boards **including the AIX and macOS ones the audit flagged** - those ship with the chart, they were not hand-imported. `k8s-coredns` at 47% (pre-1.7 metric names) is also this population.
-- **~10 hand-imported ConfigMaps** in `clusters/main/kubernetes/system/kube-prometheus-stack/app/`: blocky, cloudflared, dcgm-gpu, exportarr ("Sonarr v3"), nginx-ingress, proxmox, smartctl, unpoller, plus two already converted to generated boards (cluster-overview, uptime-kuma - the "Solar PV System" ConfigMap has already been replaced by `gen_uptime_kuma.py`, and the crowdsec/"Rclone" and graphite/"Environment" wrong-content ConfigMaps are already gone from the repo).
+- **~10 hand-imported ConfigMaps** in `kubernetes/system/kube-prometheus-stack/app/`: blocky, cloudflared, dcgm-gpu, exportarr ("Sonarr v3"), nginx-ingress, proxmox, smartctl, unpoller, plus two already converted to generated boards (cluster-overview, uptime-kuma - the "Solar PV System" ConfigMap has already been replaced by `gen_uptime_kuma.py`, and the crowdsec/"Rclone" and graphite/"Environment" wrong-content ConfigMaps are already gone from the repo).
 
 ### 3.2 Hand-imported ConfigMaps: keep / fix / delete
 

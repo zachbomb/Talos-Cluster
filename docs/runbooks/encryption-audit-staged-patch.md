@@ -35,9 +35,9 @@ Alloy DaemonSet hostPath: `/var/log/k8s-audit/` (matches apiserver-side audit lo
 
 ## Repo files (authoritative)
 
-- `clusters/main/talos/patches/encryption-audit-files.secret.yaml` — phase 1 (SOPS-encrypted, contains AES-GCM key)
-- `clusters/main/talos/patches/encryption-audit-apiserver.yaml` — phase 2 (no secrets)
-- `clusters/main/kubernetes/system/alloy/app/helm-release.yaml` — Alloy hostPath + Loki source
+- `talos/patches/encryption-audit-files.secret.yaml` — phase 1 (SOPS-encrypted, contains AES-GCM key)
+- `talos/patches/encryption-audit-apiserver.yaml` — phase 2 (no secrets)
+- `kubernetes/system/alloy/app/helm-release.yaml` — Alloy hostPath + Loki source
 - `scripts/fleet-rewrite-secrets.sh` — post-reboot fleet-wide Secret rewrite
 - `scripts/talos-encryption-rollback.sh` — index-computed JSON Patch revert
 - `.sops.yaml` — rule for `talos/patches/*.secret.yaml`
@@ -58,7 +58,7 @@ talosctl --nodes 192.168.10.89 etcd snapshot \
 HEADLAMP_IP=192.168.10.206 ./clustertool-new genconfig
 for f in $(git status --short | awk '{print $2}'); do
   case "$f" in
-    *.secret.yaml|clusters/main/clusterenv.yaml|clusters/main/talos/generated/talsecret.yaml)
+    *.secret.yaml|clusters/main/clusterenv.yaml|talos/generated/talsecret.yaml)
       git restore "$f"
       ;;
   esac
@@ -68,13 +68,13 @@ done
 # encryption-provider-config flag AND the machine.files entry.
 # If either is missing, STOP — talconfig wiring is broken.
 grep -q 'encryption-provider-config: /etc/kubernetes/encryption-config.yaml' \
-  clusters/main/talos/generated/main-k8s-control-1.yaml \
+  talos/generated/main-k8s-control-1.yaml \
   || { echo "ABORT: encryption-provider-config not in generated config"; exit 1; }
 grep -q 'path: /var/etc/kubernetes/encryption-config.yaml' \
-  clusters/main/talos/generated/main-k8s-control-1.yaml \
+  talos/generated/main-k8s-control-1.yaml \
   || { echo "ABORT: encryption-config.yaml machine.files entry missing"; exit 1; }
 grep -q 'path: /var/log/k8s-audit/.keep' \
-  clusters/main/talos/generated/main-k8s-control-1.yaml \
+  talos/generated/main-k8s-control-1.yaml \
   || { echo "ABORT: audit log dir sentinel missing"; exit 1; }
 echo "✓ generated config contains all expected entries"
 ```
@@ -87,7 +87,7 @@ Build a patch containing ONLY the phase-1 entries from the generated config:
 # Extract just the phase-1 machine.files entries from the generated config.
 # Easier to apply the encryption-audit-files.secret.yaml patch directly:
 SOPS_AGE_KEY_FILE=$PWD/age.agekey \
-  sops --decrypt clusters/main/talos/patches/encryption-audit-files.secret.yaml \
+  sops --decrypt talos/patches/encryption-audit-files.secret.yaml \
   > /tmp/phase1.yaml
 
 # CRITICAL GATE: dry-run with auto mode. Will report "Applied configuration
@@ -95,17 +95,17 @@ SOPS_AGE_KEY_FILE=$PWD/age.agekey \
 # What matters: the diff should ONLY add the 3 machine.files entries,
 # nothing else. Visually inspect.
 talosctl --nodes 192.168.10.89 \
-  --talosconfig clusters/main/talos/generated/talosconfig \
+  --talosconfig talos/generated/talosconfig \
   patch mc -p @/tmp/phase1.yaml --mode=auto --dry-run | tee /tmp/phase1-dryrun.log
 
 # If the diff looks right, stage it for the next reboot you initiate:
 talosctl --nodes 192.168.10.89 \
-  --talosconfig clusters/main/talos/generated/talosconfig \
+  --talosconfig talos/generated/talosconfig \
   patch mc -p @/tmp/phase1.yaml --mode=staged
 
 # Trigger the reboot during a chosen quiet window:
 talosctl --nodes 192.168.10.89 \
-  --talosconfig clusters/main/talos/generated/talosconfig reboot
+  --talosconfig talos/generated/talosconfig reboot
 
 # Wait for apiserver to return (single-CP outage ~3-5 min):
 until kubectl get --raw=/livez >/dev/null 2>&1; do
@@ -116,13 +116,13 @@ echo "  ✓ apiserver back"
 
 # VERIFY PHASE 1 WORKED: files must exist on host before phase 2.
 talosctl --nodes 192.168.10.89 \
-  --talosconfig clusters/main/talos/generated/talosconfig \
+  --talosconfig talos/generated/talosconfig \
   read /var/etc/kubernetes/encryption-config.yaml | head -10
 talosctl --nodes 192.168.10.89 \
-  --talosconfig clusters/main/talos/generated/talosconfig \
+  --talosconfig talos/generated/talosconfig \
   read /var/etc/kubernetes/audit-policy.yaml | head -10
 talosctl --nodes 192.168.10.89 \
-  --talosconfig clusters/main/talos/generated/talosconfig \
+  --talosconfig talos/generated/talosconfig \
   read /var/log/k8s-audit/.keep
 # If any of the above 404, PHASE 1 FAILED — stop here. Do NOT proceed
 # to phase 2. The rollback is: scripts/talos-encryption-rollback.sh apply
@@ -132,18 +132,18 @@ talosctl --nodes 192.168.10.89 \
 
 ```bash
 # Phase 2 patch is plain YAML (no secrets):
-PHASE2=clusters/main/talos/patches/encryption-audit-apiserver.yaml
+PHASE2=talos/patches/encryption-audit-apiserver.yaml
 
 # CRITICAL GATE 2: dry-run should report "no reboot required" or
 # "Applied configuration without a reboot". Static-pod restart only.
 # If it says "with a reboot", STOP — something is wrong.
 talosctl --nodes 192.168.10.89 \
-  --talosconfig clusters/main/talos/generated/talosconfig \
+  --talosconfig talos/generated/talosconfig \
   patch mc -p "@$PHASE2" --mode=auto --dry-run | tee /tmp/phase2-dryrun.log
 
 # Apply hot (apiserver static-pod restart, ~10-30s outage):
 talosctl --nodes 192.168.10.89 \
-  --talosconfig clusters/main/talos/generated/talosconfig \
+  --talosconfig talos/generated/talosconfig \
   patch mc -p "@$PHASE2" --mode=auto
 
 # Wait for apiserver to be back through the restart:
@@ -165,7 +165,7 @@ kubectl create secret generic encryption-probe \
   --from-literal=value=this-should-be-encrypted
 
 talosctl --nodes 192.168.10.89 \
-  --talosconfig clusters/main/talos/generated/talosconfig \
+  --talosconfig talos/generated/talosconfig \
   etcd snapshot /tmp/etcd-post-encryption.snap
 
 # Requires bbolt: go install go.etcd.io/bbolt/cmd/bbolt@latest
@@ -190,7 +190,7 @@ kubectl get secret -n flux-system cluster-secrets >/dev/null
 
 # 4b. Audit log on host actually grew (NOT just Alloy startup log):
 talosctl --nodes 192.168.10.89 \
-  --talosconfig clusters/main/talos/generated/talosconfig \
+  --talosconfig talos/generated/talosconfig \
   read /var/log/k8s-audit/audit.log | tail -5
 # Expect: JSON lines with verb, user, objectRef.resource:"secrets"
 

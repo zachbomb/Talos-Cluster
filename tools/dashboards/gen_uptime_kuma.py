@@ -115,7 +115,7 @@ if __name__ == "__main__":
                   tags=["monitoring", "service"])
     out = os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
-        "../../clusters/main/kubernetes/system/kube-prometheus-stack/app/"
+        "../../kubernetes/system/kube-prometheus-stack/app/"
         "grafana-dashboard-uptime-kuma.yaml")
     open(os.path.abspath(out), "w").write(
         emit_configmap(d, "grafana-dashboard-uptime-kuma",

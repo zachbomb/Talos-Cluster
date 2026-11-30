@@ -1,0 +1,63 @@
+# Control-plane settings, reproducing the live node (2026-11-30).
+machine:
+  certSANs:
+    - 127.0.0.1
+    - ${VIP}
+  features:
+    kubernetesTalosAPIAccess:
+      enabled: true
+      allowedRoles:
+        - os:admin
+      allowedKubernetesNamespaces:
+        - system-upgrade
+cluster:
+  allowSchedulingOnControlPlanes: true
+  network:
+    cni:
+      name: none # Cilium is installed by Flux
+    podSubnets:
+      - ${PODNET}
+    serviceSubnets:
+      - ${SVCNET}
+  proxy:
+    disabled: true # Cilium kube-proxy replacement
+    extraArgs:
+      metrics-bind-address: 0.0.0.0:10249
+  discovery:
+    enabled: true
+    registries:
+      kubernetes:
+        disabled: true
+  apiServer:
+    certSANs:
+      - 127.0.0.1
+      - ${VIP}
+    extraArgs:
+      enable-aggregator-routing: "true"
+    # The live node runs with NO PodSecurity admission config (Kubernetes default =
+    # privileged). `talosctl gen config` adds one enforcing `baseline`, which would
+    # start rejecting privileged/hostPath pods outside the exempt namespaces, so pin
+    # the defaults back to privileged. Tightening PSA is a separate, deliberate change.
+    admissionControl:
+      - name: PodSecurity
+        configuration:
+          apiVersion: pod-security.admission.config.k8s.io/v1alpha1
+          kind: PodSecurityConfiguration
+          defaults:
+            enforce: privileged
+            enforce-version: latest
+            audit: privileged
+            audit-version: latest
+            warn: privileged
+            warn-version: latest
+  etcd:
+    extraArgs:
+      listen-metrics-urls: http://0.0.0.0:2381
+      heartbeat-interval: "500"
+      election-timeout: "5000"
+  controllerManager:
+    extraArgs:
+      bind-address: 0.0.0.0
+  scheduler:
+    extraArgs:
+      bind-address: 0.0.0.0

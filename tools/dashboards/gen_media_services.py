@@ -32,7 +32,7 @@ from dashlib import (  # noqa: E402
     row, stat, state_timeline, stat_floor, timeseries)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "../../clusters/main/kubernetes/system/"
+OUT = os.path.join(HERE, "../../kubernetes/system/"
                          "kube-prometheus-stack/app")
 
 

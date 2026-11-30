@@ -45,6 +45,6 @@ Does the script need a shell (set -o pipefail, bash arithmetic, date -d, awk)?
 
 ## Current usage in this repo
 
-- `clusters/main/kubernetes/system/longhorn/app/instance-manager-rotation-cronjob.yaml` — uses `bitnamilegacy/kubectl:1.33.4` with `/bin/bash`. Set 2026-06-09 via PRs #4262 → #4263 → #4264.
+- `kubernetes/system/longhorn/app/instance-manager-rotation-cronjob.yaml` — uses `bitnamilegacy/kubectl:1.33.4` with `/bin/bash`. Set 2026-06-09 via PRs #4262 → #4263 → #4264.
 
 If you add a new shell+kubectl CronJob, follow the bitnamilegacy + /bin/bash pattern from that file. If you add a pure-kubectl Job (no shell needed), prefer rancher/kubectl:v1.36.1.

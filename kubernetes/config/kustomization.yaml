@@ -1,0 +1,10 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+# ClusterTool v5 settings: cluster-secrets is the single source for Flux
+# postBuild substitution AND for `clustertool genconfig` (talos patches).
+# Built from kubernetes/flux-system/flux/kustomization.yaml (`../../config`)
+# so it keeps the same owning Flux Kustomization as before the move.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./cluster-secrets.sops.yaml

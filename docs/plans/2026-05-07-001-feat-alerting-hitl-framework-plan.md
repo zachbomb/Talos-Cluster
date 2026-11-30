@@ -19,7 +19,7 @@ Implement the alerting + HITL framework defined in the origin brainstorm in thre
 
 ## Problem Frame
 
-Alertmanager is `enabled: false` today (`clusters/main/kubernetes/system/kube-prometheus-stack/app/helm-release.yaml:38-39`), so the cluster has no notification pipeline. Layer 1 (UDM cron healthcheck) and Layer 2A (uptime-kuma TCP probe) are deployed; this plan delivers Layer 2B — metric-aware alerting with optional one-click remediation — as defined in the origin brainstorm.
+Alertmanager is `enabled: false` today (`kubernetes/system/kube-prometheus-stack/app/helm-release.yaml:38-39`), so the cluster has no notification pipeline. Layer 1 (UDM cron healthcheck) and Layer 2A (uptime-kuma TCP probe) are deployed; this plan delivers Layer 2B — metric-aware alerting with optional one-click remediation — as defined in the origin brainstorm.
 
 (see origin: `docs/brainstorms/2026-05-07-cluster-alerting-hitl-requirements.md`)
 
@@ -79,18 +79,18 @@ All 22 origin R-IDs are inherited verbatim. The plan-side traceability:
 
 ### Relevant Code and Patterns
 
-- `clusters/main/kubernetes/system/kube-prometheus-stack/app/helm-release.yaml` — current chart values; toggle alertmanager at `:38-39`. `*SelectorNilUsesHelmValues: false` (`:52-56`) means cross-namespace AlertmanagerConfig discovery already enabled.
-- `clusters/main/kubernetes/system/kube-prometheus-stack/app/alertmanagerconfig.yaml` — fully commented-out template (Pushover/heartbeat/null receivers). **Reuse the shape** — `secretKeyRef` pattern, `Watchdog` + `InfoInhibitor` route handling, inhibit rules. Extend rather than rewrite.
-- `clusters/main/kubernetes/system/uptime-kuma/app/uptime-kuma-auth.secret.yaml` — canonical multi-key SOPS Secret pattern.
-- `clusters/main/kubernetes/system/uptime-kuma/app/servicemonitor.yaml` — standalone ServiceMonitor with basicAuth.
-- `clusters/main/kubernetes/system/dcgm-exporter/`, `system/smartctl-exporter/`, `system/pve-exporter/` — exporter helm-release shape to model blackbox-exporter from.
-- `clusters/main/kubernetes/core/traefik/app/middleware-{bouncer,internal-secure-chain,internal-allowlist,local-whitelist,secure-chain}.yaml` — Middleware CRD shape; cross-namespace refs use `namespace: traefik`.
-- `clusters/main/kubernetes/core/cloudflared/app/helm-release.yaml` — cloudflared chart, **token-only**; tunnel public hostnames are managed in the Cloudflare Zero Trust dashboard (manual op).
-- `clusters/main/kubernetes/core/ddns-cloudflare/app/cronjob.yaml` — reference pod template for any one-shot Job (python:3.12-alpine, `envFrom: secretRef`, hardened `securityContext`, runAsUser 65534, drop-ALL caps).
-- `clusters/main/kubernetes/apps/media/notifiarr/app/helm-release.yaml` — in-cluster Notifiarr at `http://notifiarr.media.svc.cluster.local:5454`, uses `${NOTIFIARR_API}` from clusterenv.
-- `clusters/main/kubernetes/networking/truenas/app/helm-release.yaml` — example of `internal-secure-chain` cross-namespace ref via `expandObjectName: false`.
+- `kubernetes/system/kube-prometheus-stack/app/helm-release.yaml` — current chart values; toggle alertmanager at `:38-39`. `*SelectorNilUsesHelmValues: false` (`:52-56`) means cross-namespace AlertmanagerConfig discovery already enabled.
+- `kubernetes/system/kube-prometheus-stack/app/alertmanagerconfig.yaml` — fully commented-out template (Pushover/heartbeat/null receivers). **Reuse the shape** — `secretKeyRef` pattern, `Watchdog` + `InfoInhibitor` route handling, inhibit rules. Extend rather than rewrite.
+- `kubernetes/system/uptime-kuma/app/uptime-kuma-auth.secret.yaml` — canonical multi-key SOPS Secret pattern.
+- `kubernetes/system/uptime-kuma/app/servicemonitor.yaml` — standalone ServiceMonitor with basicAuth.
+- `kubernetes/system/dcgm-exporter/`, `system/smartctl-exporter/`, `system/pve-exporter/` — exporter helm-release shape to model blackbox-exporter from.
+- `kubernetes/core/traefik/app/middleware-{bouncer,internal-secure-chain,internal-allowlist,local-whitelist,secure-chain}.yaml` — Middleware CRD shape; cross-namespace refs use `namespace: traefik`.
+- `kubernetes/core/cloudflared/app/helm-release.yaml` — cloudflared chart, **token-only**; tunnel public hostnames are managed in the Cloudflare Zero Trust dashboard (manual op).
+- `kubernetes/core/ddns-cloudflare/app/cronjob.yaml` — reference pod template for any one-shot Job (python:3.12-alpine, `envFrom: secretRef`, hardened `securityContext`, runAsUser 65534, drop-ALL caps).
+- `kubernetes/apps/media/notifiarr/app/helm-release.yaml` — in-cluster Notifiarr at `http://notifiarr.media.svc.cluster.local:5454`, uses `${NOTIFIARR_API}` from clusterenv.
+- `kubernetes/networking/truenas/app/helm-release.yaml` — example of `internal-secure-chain` cross-namespace ref via `expandObjectName: false`.
 - `clusters/main/clusterenv.yaml` — variables like `BASE_DOMAIN`, `NOTIFIARR_IP`, `NOTIFIARR_API`, `DISCORD_TOKEN`, `CLOUDFLARE_TOKEN`. **No** `PUSHOVER_*`, `NTFY_*`, `ALERTMANAGER_*`, `HITL_*` yet — to be added.
-- `clusters/main/kubernetes/flux-entry.yaml:19-20,34-35` — confirms `postBuild.substituteFrom` against `cluster-config`. Any literal `${...}` in PrometheusRule expressions, AM templates, or dashboard JSON MUST be escaped to `$${...}` (origin R2 ban on envsubst for webhook URLs).
+- `kubernetes/flux-entry.yaml:19-20,34-35` — confirms `postBuild.substituteFrom` against `cluster-config`. Any literal `${...}` in PrometheusRule expressions, AM templates, or dashboard JSON MUST be escaped to `$${...}` (origin R2 ban on envsubst for webhook URLs).
 - `docs/network/udm-se/15-cluster-bgp.sh` — R22 playbook target on UDM-SE.
 
 ### Institutional Learnings
@@ -120,7 +120,7 @@ All 22 origin R-IDs are inherited verbatim. The plan-side traceability:
 - **AlertmanagerConfig v1beta1 with `discordConfigs` for non-HITL alerts and `webhookConfigs`-only for HITL alerts (single-message UX).** Critical/warning alerts WITHOUT a `remediation` label route to receivers that include `discordConfigs` (visual notification). Critical alerts WITH a `remediation` label route to a receiver that has ONLY `webhookConfigs` to the HITL receiver — the HITL receiver's bot-posted button message IS the notification. This avoids the double-page anti-pattern (single user-facing message per alert) at the cost of coupling visual delivery to receiver health for HITL alerts. R18 meta-monitoring catches receiver-down and surfaces it via the sink-independent uptime-kuma path.
 - **Per-route `groupInterval` overrides for the Watchdog matcher.** The global `groupInterval: 5m` would cause Watchdog (a continuously-firing alert) to emit webhooks every 5 min, breaking R18a's claimed 1-min cadence and dead-man's-switch SLO. The Watchdog route MUST set `groupInterval: 30s` (or shorter) to deliver the heartbeat at the rule-evaluation cadence.
 - **`alertmanagerConfigMatcherStrategy: type: None`** on the Alertmanager CR. Default `OnNamespace` injects a `namespace=` matcher into every route, breaking cluster-wide routing. Set `type: None` so the CRD-rooted route applies as authored.
-- **Component placement: `clusters/main/kubernetes/system/alert-remediation/`**. Layer = `system` (infrastructure, alongside kube-prometheus-stack); not `apps/` (which is reserved for end-user applications).
+- **Component placement: `kubernetes/system/alert-remediation/`**. Layer = `system` (infrastructure, alongside kube-prometheus-stack); not `apps/` (which is reserved for end-user applications).
 - **Image hosting: build receiver image via GitHub Actions, publish to `ghcr.io/<owner>/alert-remediation-hitl`**, Renovate-tracked digest (`@sha256:...`). Deployment manifest references the digest, NOT a `:latest` tag — tag references defeat reproducibility and break the rollback claim.
 - **NetworkPolicy on `alert-remediation` namespace, ingress-only.** Permits inbound to receiver Service:8080 from (a) `traefik` namespace pod selector (Discord callbacks) and (b) `kube-prometheus-stack` namespace (AM webhookConfigs). All other inbound denied. Without this, any cluster pod can bypass Traefik/CrowdSec/WAF and POST to the receiver, leaving R8 signature verify as the sole defense.
 - **Receiver Discord rate-limit handling.** Local token bucket (4 req/s per channel default), honor 429 `Retry-After` header, async queue: AM webhook handler always 200s the webhook (records state) and queues the Discord post asynchronously. Prevents AM retry storms when Discord rate-limits during flap cascades.
@@ -169,7 +169,7 @@ All 22 origin R-IDs are inherited verbatim. The plan-side traceability:
 
 ## Output Structure
 
-    clusters/main/kubernetes/system/
+    kubernetes/system/
     ├── alert-remediation/                          # NEW component
     │   ├── ks.yaml
     │   └── app/
@@ -350,7 +350,7 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** None.
 
 **Files:**
-- Modify: `clusters/main/kubernetes/system/kube-prometheus-stack/app/helm-release.yaml`
+- Modify: `kubernetes/system/kube-prometheus-stack/app/helm-release.yaml`
 
 **Approach:**
 - Set `alertmanager.enabled: true`.
@@ -379,7 +379,7 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** None.
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/kube-prometheus-stack/app/alertmanager-secret.secret.yaml` — keys `discord-critical-url`, `notifiarr-default-url`, `pushover-token`, `pushover-user-key`, `ntfy-creds-token` (alternate path; Pushover OR ntfy chosen at U7).
+- Create: `kubernetes/system/kube-prometheus-stack/app/alertmanager-secret.secret.yaml` — keys `discord-critical-url`, `notifiarr-default-url`, `pushover-token`, `pushover-user-key`, `ntfy-creds-token` (alternate path; Pushover OR ntfy chosen at U7).
 - Modify: `clusters/main/clusterenv.yaml` — add `${DISCORD_CRITICAL_WEBHOOK}`, `${PUSHOVER_TOKEN}`, `${PUSHOVER_USER_KEY}` for downstream cluster vars (NOT for AM webhook URLs themselves — those go in the SOPS Secret).
 
 **Approach:**
@@ -387,8 +387,8 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 - Webhook URLs go in `stringData` (encrypted); AlertmanagerConfig references them via `secretKeyRef` to this single Secret.
 
 **Patterns to follow:**
-- `clusters/main/kubernetes/system/uptime-kuma/app/uptime-kuma-auth.secret.yaml` for multi-key shape.
-- `clusters/main/kubernetes/system/kube-prometheus-stack/app/homeassistant-token.secret.yaml` for single-key example.
+- `kubernetes/system/uptime-kuma/app/uptime-kuma-auth.secret.yaml` for multi-key shape.
+- `kubernetes/system/kube-prometheus-stack/app/homeassistant-token.secret.yaml` for single-key example.
 
 **Test scenarios:**
 - Happy path: `./forgetool checkcrypt` passes after stringData population. *Expected:* exit 0; no plaintext secrets in committed file.
@@ -409,8 +409,8 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** U1, U2.
 
 **Files:**
-- Modify: `clusters/main/kubernetes/system/kube-prometheus-stack/app/alertmanagerconfig.yaml` (uncomment + extend).
-- Modify: `clusters/main/kubernetes/system/kube-prometheus-stack/app/kustomization.yaml` — register the resource.
+- Modify: `kubernetes/system/kube-prometheus-stack/app/alertmanagerconfig.yaml` (uncomment + extend).
+- Modify: `kubernetes/system/kube-prometheus-stack/app/kustomization.yaml` — register the resource.
 
 **Approach:**
 - `apiVersion: monitoring.coreos.com/v1beta1`, `kind: AlertmanagerConfig`, `metadata.name: cluster-routing`, `metadata.namespace: kube-prometheus-stack`.
@@ -459,8 +459,8 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** U1.
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/kube-prometheus-stack/app/ingressroute-alertmanager.yaml`
-- Modify: `clusters/main/kubernetes/system/kube-prometheus-stack/app/kustomization.yaml`
+- Create: `kubernetes/system/kube-prometheus-stack/app/ingressroute-alertmanager.yaml`
+- Modify: `kubernetes/system/kube-prometheus-stack/app/kustomization.yaml`
 
 **Approach:**
 - Traefik `IngressRoute` (CRD), entryPoint `websecure`, host `alert.sf.${BASE_DOMAIN}`, service `kube-prometheus-stack-alertmanager:9093`.
@@ -468,7 +468,7 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 - TLS via cert-manager `wethecommon-prod-cert` cluster issuer.
 
 **Patterns to follow:**
-- `clusters/main/kubernetes/networking/truenas/app/helm-release.yaml` for cross-namespace middleware ref shape.
+- `kubernetes/networking/truenas/app/helm-release.yaml` for cross-namespace middleware ref shape.
 
 **Test scenarios:**
 - Happy path: from a LAN host, `curl https://alert.sf.${BASE_DOMAIN}` returns the AM UI. *Expected:* HTTP 200, AM dashboard.
@@ -494,9 +494,9 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** U1, U3 (routing — Watchdog route already in U3 from rev2).
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/kube-prometheus-stack/app/prometheusrule-meta.yaml`
-- Create: `clusters/main/kubernetes/system/kube-prometheus-stack/app/scrapeconfig-blackbox.yaml`
-- Modify: `clusters/main/kubernetes/system/kube-prometheus-stack/app/kustomization.yaml`
+- Create: `kubernetes/system/kube-prometheus-stack/app/prometheusrule-meta.yaml`
+- Create: `kubernetes/system/kube-prometheus-stack/app/scrapeconfig-blackbox.yaml`
+- Modify: `kubernetes/system/kube-prometheus-stack/app/kustomization.yaml`
 
 **Approach:**
 - `ScrapeConfig` CR (`monitoring.coreos.com/v1alpha1`, kind `ScrapeConfig`):
@@ -552,7 +552,7 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 
 - U8. **CI guard: amtool + kubectl --dry-run=server + promtool + negative-fixture corpus**
 
-**Goal:** GitHub Actions workflow that runs on PRs touching `clusters/main/kubernetes/system/kube-prometheus-stack/**` or `clusters/main/kubernetes/system/alert-remediation/**`. Validates: (a) AM route tree via `amtool`, (b) AlertmanagerConfig CRD shape via `kubectl apply --dry-run=server` against the live cluster, (c) PrometheusRule unit tests via `promtool test rules`. Plus a committed corpus of three negative fixtures that MUST fail validation.
+**Goal:** GitHub Actions workflow that runs on PRs touching `kubernetes/system/kube-prometheus-stack/**` or `kubernetes/system/alert-remediation/**`. Validates: (a) AM route tree via `amtool`, (b) AlertmanagerConfig CRD shape via `kubectl apply --dry-run=server` against the live cluster, (c) PrometheusRule unit tests via `promtool test rules`. Plus a committed corpus of three negative fixtures that MUST fail validation.
 
 **Requirements:** R6.
 
@@ -563,8 +563,8 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 - Create: `.github/workflows/fixtures/bad-severity-mistag.yaml` — `severity: warn` (not in `{critical, warning, info}`).
 - Create: `.github/workflows/fixtures/bad-route-continue-true-to-discord.yaml` — route with `continue: true` reaching `discord-critical`.
 - Create: `.github/workflows/fixtures/bad-alertmanagerconfig-malformed.yaml` — malformed `route.matchers` field.
-- Create: `clusters/main/kubernetes/system/kube-prometheus-stack/app/promtool-tests/flap-test.yaml` — synthetic series for the R4 flap rule.
-- Create: `clusters/main/kubernetes/system/kube-prometheus-stack/app/promtool-tests/README.md`.
+- Create: `kubernetes/system/kube-prometheus-stack/app/promtool-tests/flap-test.yaml` — synthetic series for the R4 flap rule.
+- Create: `kubernetes/system/kube-prometheus-stack/app/promtool-tests/README.md`.
 
 **Approach:**
 - Workflow steps: checkout → install amtool/promtool → run amtool against route YAML extracted from CRD → run promtool against rule files → run kubectl --dry-run=server against AlertmanagerConfig (requires kubeconfig from secret).
@@ -601,8 +601,8 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** U1, U3 (routing).
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/kube-prometheus-stack/app/prometheusrule-bgp.yaml`
-- Modify: `clusters/main/kubernetes/system/kube-prometheus-stack/app/kustomization.yaml`
+- Create: `kubernetes/system/kube-prometheus-stack/app/prometheusrule-bgp.yaml`
+- Modify: `kubernetes/system/kube-prometheus-stack/app/kustomization.yaml`
 
 **Approach:**
 - Group `cilium-bgp`, rule `BGPSessionDown`.
@@ -633,9 +633,9 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** U9 (rule to flap-detect), U3 (matchers for downgrade routing).
 
 **Files:**
-- Modify: `clusters/main/kubernetes/system/kube-prometheus-stack/app/prometheusrule-bgp.yaml` — add the flap recording rule.
-- Modify: `clusters/main/kubernetes/system/kube-prometheus-stack/app/alertmanagerconfig.yaml` — add a route matcher: when `flap_active="true"`, demote `critical` → `warning`.
-- Modify: `clusters/main/kubernetes/system/kube-prometheus-stack/app/promtool-tests/flap-test.yaml` (already created in U8) — encode the synthetic series.
+- Modify: `kubernetes/system/kube-prometheus-stack/app/prometheusrule-bgp.yaml` — add the flap recording rule.
+- Modify: `kubernetes/system/kube-prometheus-stack/app/alertmanagerconfig.yaml` — add a route matcher: when `flap_active="true"`, demote `critical` → `warning`.
+- Modify: `kubernetes/system/kube-prometheus-stack/app/promtool-tests/flap-test.yaml` (already created in U8) — encode the synthetic series.
 
 **Approach:**
 - Use the canonical PromQL pinned by origin R4: `sum_over_time(changes(ALERTS{alertname="BGPSessionDown",alertstate="firing"}[1m])[30m:1m]) >= 4`. This avoids the broken `changes(ALERTS_FOR_STATE)` form.
@@ -815,13 +815,13 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** None (must precede U15 deployment).
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/namespace.yaml` — `alert-remediation` namespace with standard labels.
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/alert-remediation-secrets.secret.yaml` — keys: `discord-bot-token`, `operator-allowlist` (JSON array), `hitl-replay-secret-current`, `hitl-replay-secret-prior` (optional, used only during 24h rotation overlap), `current-key-id`, `prior-key-id`.
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/udm-ssh-secret.secret.yaml` — keys: `udm-ssh-private-key` ONLY. Separate Secret resource so playbook RBAC can scope `secrets/get` to this one alone.
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/alert-remediation-config.yaml` — ConfigMap keys: `discord-app-public-key`, `udm-known-hosts`, `playbook-registry.yaml`.
-- Create: `clusters/main/kubernetes/system/alert-remediation/ks.yaml`
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/kustomization.yaml`
-- Modify: `clusters/main/kubernetes/system/kustomization.yaml` — add `- ./alert-remediation/ks.yaml`.
+- Create: `kubernetes/system/alert-remediation/app/namespace.yaml` — `alert-remediation` namespace with standard labels.
+- Create: `kubernetes/system/alert-remediation/app/alert-remediation-secrets.secret.yaml` — keys: `discord-bot-token`, `operator-allowlist` (JSON array), `hitl-replay-secret-current`, `hitl-replay-secret-prior` (optional, used only during 24h rotation overlap), `current-key-id`, `prior-key-id`.
+- Create: `kubernetes/system/alert-remediation/app/udm-ssh-secret.secret.yaml` — keys: `udm-ssh-private-key` ONLY. Separate Secret resource so playbook RBAC can scope `secrets/get` to this one alone.
+- Create: `kubernetes/system/alert-remediation/app/alert-remediation-config.yaml` — ConfigMap keys: `discord-app-public-key`, `udm-known-hosts`, `playbook-registry.yaml`.
+- Create: `kubernetes/system/alert-remediation/ks.yaml`
+- Create: `kubernetes/system/alert-remediation/app/kustomization.yaml`
+- Modify: `kubernetes/system/kustomization.yaml` — add `- ./alert-remediation/ks.yaml`.
 
 **Approach:**
 - SOPS Secret with `stringData` block; all keys named to match `.sops.yaml` regex so they're encrypted in place.
@@ -830,7 +830,7 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 - Audit `./forgetool checkcrypt` post-commit.
 
 **Patterns to follow:**
-- `clusters/main/kubernetes/system/uptime-kuma/app/uptime-kuma-auth.secret.yaml` for multi-key shape.
+- `kubernetes/system/uptime-kuma/app/uptime-kuma-auth.secret.yaml` for multi-key shape.
 - SOPS encrypted_regex in `.sops.yaml` for which keys end up encrypted.
 
 **Test scenarios:**
@@ -859,16 +859,16 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** U12 (image), U13 (secrets, including split udm-ssh-secret + alert-remediation-secrets). External Phase 3 prerequisites (Discord bot, CF tunnel hostname) must be completed externally before U15's IngressRoute becomes reachable.
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/deployment.yaml` — receiver Deployment, replicas 1, **`strategy: { type: Recreate }`** (RollingUpdate would deadlock on RWO PVC). Image from U12 referenced by digest (`@sha256:...`), NOT tag. Env from U13's Secrets + ConfigMap. PVC mount at `/var/lib/hitl`. Hardened `securityContext` (runAsNonRoot, runAsUser 65534, drop ALL caps, readOnlyRootFilesystem with emptyDir on `/tmp`). Probes:
+- Create: `kubernetes/system/alert-remediation/app/deployment.yaml` — receiver Deployment, replicas 1, **`strategy: { type: Recreate }`** (RollingUpdate would deadlock on RWO PVC). Image from U12 referenced by digest (`@sha256:...`), NOT tag. Env from U13's Secrets + ConfigMap. PVC mount at `/var/lib/hitl`. Hardened `securityContext` (runAsNonRoot, runAsUser 65534, drop ALL caps, readOnlyRootFilesystem with emptyDir on `/tmp`). Probes:
   - `livenessProbe`: HTTP `/health` (includes `SELECT 1` against SQLite), `initialDelaySeconds: 60` (absorbs Longhorn cold-start mount + reconciler), `periodSeconds: 30`, `timeoutSeconds: 5`, `failureThreshold: 3`.
   - `readinessProbe`: HTTP `/ready` (returns 503 until lifespan/reconciler completes), `initialDelaySeconds: 5`, `periodSeconds: 5`, `failureThreshold: 60` (allows up to 5 minutes for reconciler before kubelet considers the pod failed).
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/service.yaml` — ClusterIP on port 8080.
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/pvc.yaml` — 1Gi Longhorn RWO, NO VolSync. Storage class default reclaim is `Retain` (Longhorn convention) — operator must manually clean up the underlying PV on decommission per `docs/runbooks/alerting-secret-rotation.md` (rev-2 correction: rev-1's "GC'd cleanly" claim was inaccurate).
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/networkpolicy.yaml` (rev-2) — ingress-only NetworkPolicy: inbound on port 8080 from `traefik` namespace pod selector AND `kube-prometheus-stack` namespace pod selector. All other inbound denied. Egress unrestricted (receiver must reach AM, K8s API, Discord, ghcr.io). Closes the "any cluster pod can bypass Traefik/CrowdSec/WAF" gap.
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/middleware-discord-callback-chain.yaml` — Traefik Middleware CRD chaining `bouncer` ONLY (NO `local-whitelist` — endpoint must accept public-internet sources).
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/ingressroute.yaml` — Traefik `IngressRoute`, host `discord-hitl.${BASE_DOMAIN}`, middleware `discord-callback-chain`, TLS via cert-manager.
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/servicemonitor.yaml` — scrape receiver `/metrics`.
-- Modify: `clusters/main/kubernetes/system/alert-remediation/app/kustomization.yaml`
+- Create: `kubernetes/system/alert-remediation/app/service.yaml` — ClusterIP on port 8080.
+- Create: `kubernetes/system/alert-remediation/app/pvc.yaml` — 1Gi Longhorn RWO, NO VolSync. Storage class default reclaim is `Retain` (Longhorn convention) — operator must manually clean up the underlying PV on decommission per `docs/runbooks/alerting-secret-rotation.md` (rev-2 correction: rev-1's "GC'd cleanly" claim was inaccurate).
+- Create: `kubernetes/system/alert-remediation/app/networkpolicy.yaml` (rev-2) — ingress-only NetworkPolicy: inbound on port 8080 from `traefik` namespace pod selector AND `kube-prometheus-stack` namespace pod selector. All other inbound denied. Egress unrestricted (receiver must reach AM, K8s API, Discord, ghcr.io). Closes the "any cluster pod can bypass Traefik/CrowdSec/WAF" gap.
+- Create: `kubernetes/system/alert-remediation/app/middleware-discord-callback-chain.yaml` — Traefik Middleware CRD chaining `bouncer` ONLY (NO `local-whitelist` — endpoint must accept public-internet sources).
+- Create: `kubernetes/system/alert-remediation/app/ingressroute.yaml` — Traefik `IngressRoute`, host `discord-hitl.${BASE_DOMAIN}`, middleware `discord-callback-chain`, TLS via cert-manager.
+- Create: `kubernetes/system/alert-remediation/app/servicemonitor.yaml` — scrape receiver `/metrics`.
+- Modify: `kubernetes/system/alert-remediation/app/kustomization.yaml`
 
 **Approach:**
 - Renovate annotation on image **digest** (datasource=docker, with `@sha256:` reference). Never `:latest`.
@@ -876,7 +876,7 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 - TLS: cert-manager `wethecommon-prod-cert` issuer.
 
 **Patterns to follow:**
-- `clusters/main/kubernetes/core/traefik/app/middleware-secure-chain.yaml` for Middleware CRD shape.
+- `kubernetes/core/traefik/app/middleware-secure-chain.yaml` for Middleware CRD shape.
 - Standard upstream Traefik IngressRoute + cert-manager pattern (any non-TrueCharts ingress in repo).
 
 **Test scenarios:**
@@ -901,7 +901,7 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** U3 (existing AM config), U15 (receiver Service exists).
 
 **Files:**
-- Modify: `clusters/main/kubernetes/system/kube-prometheus-stack/app/alertmanagerconfig.yaml`
+- Modify: `kubernetes/system/kube-prometheus-stack/app/alertmanagerconfig.yaml`
 
 **Approach:**
 - Add a route under `severity=critical` matching `remediation=~".+"` (any non-empty value); receiver gets BOTH `discordConfigs` (visual) AND `webhookConfigs` (HITL register). Continue: false on the leaf so it doesn't double-route.
@@ -935,9 +935,9 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 **Dependencies:** U13 (UDM SSH Secret exists), U15 (receiver running and able to launch Jobs), U16 (alerts reach the receiver).
 
 **Files:**
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/playbook-bgp-recovery.yaml` — YAML manifest declaring playbook metadata: `name: bgp-recovery`, `serviceAccountName: hitl-playbook-bgp-recovery`, `jobSpec: { ... }` template.
-- Create: `clusters/main/kubernetes/system/alert-remediation/app/playbook-rbac-bgp-recovery.yaml` — ServiceAccount + Role + RoleBinding for `Secret/get` on the UDM SSH key Secret only.
-- Modify: `clusters/main/kubernetes/system/alert-remediation/app/alert-remediation-config.yaml` — add `bgp-recovery` to `playbook-registry.yaml` ConfigMap key.
+- Create: `kubernetes/system/alert-remediation/app/playbook-bgp-recovery.yaml` — YAML manifest declaring playbook metadata: `name: bgp-recovery`, `serviceAccountName: hitl-playbook-bgp-recovery`, `jobSpec: { ... }` template.
+- Create: `kubernetes/system/alert-remediation/app/playbook-rbac-bgp-recovery.yaml` — ServiceAccount + Role + RoleBinding for `Secret/get` on the UDM SSH key Secret only.
+- Modify: `kubernetes/system/alert-remediation/app/alert-remediation-config.yaml` — add `bgp-recovery` to `playbook-registry.yaml` ConfigMap key.
 
 **Approach:**
 - Playbook YAML schema (informal v1, JSON Schema deferred to ce-work):
@@ -1008,7 +1008,7 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 - Volume mount path for SSH key: `/etc/ssh/key/udm` (mode 0400). Volume mount path for known_hosts: `/etc/ssh/known_hosts` (subPath `udm-known-hosts` from ConfigMap).
 
 **Patterns to follow:**
-- `clusters/main/kubernetes/core/ddns-cloudflare/app/cronjob.yaml` for hardened pod template structure.
+- `kubernetes/core/ddns-cloudflare/app/cronjob.yaml` for hardened pod template structure.
 - Per-playbook SA pattern is greenfield — establish a clean reference for future playbooks.
 
 **Test scenarios:**
@@ -1085,10 +1085,10 @@ State transitions in SQLite are guarded by a single UPDATE-WHERE-state-IN clause
 - Discord Interactions API security: https://docs.discord.com/developers/interactions/overview
 - Cilium BGP metric verified live: `cilium_bgp_control_plane_session_state` via cilium-agent ServiceMonitor in `kube-system`
 - Robusta Discord sink (excluded): https://docs.robusta.dev/master/catalog/sinks/discord.html
-- Existing AlertmanagerConfig template (commented out, reused): `clusters/main/kubernetes/system/kube-prometheus-stack/app/alertmanagerconfig.yaml`
-- TrueCharts middleware composition: `clusters/main/kubernetes/core/traefik/app/middleware-*.yaml`
-- Cloudflare Tunnel config (token-only): `clusters/main/kubernetes/core/cloudflared/app/helm-release.yaml`
-- Reference exporter components: `clusters/main/kubernetes/system/{dcgm,smartctl,pve}-exporter/`
-- SOPS Secret canonical example: `clusters/main/kubernetes/system/uptime-kuma/app/uptime-kuma-auth.secret.yaml`
+- Existing AlertmanagerConfig template (commented out, reused): `kubernetes/system/kube-prometheus-stack/app/alertmanagerconfig.yaml`
+- TrueCharts middleware composition: `kubernetes/core/traefik/app/middleware-*.yaml`
+- Cloudflare Tunnel config (token-only): `kubernetes/core/cloudflared/app/helm-release.yaml`
+- Reference exporter components: `kubernetes/system/{dcgm,smartctl,pve}-exporter/`
+- SOPS Secret canonical example: `kubernetes/system/uptime-kuma/app/uptime-kuma-auth.secret.yaml`
 - Variable conventions: `clusters/main/clusterenv.yaml`
 - Production-grade rev-1 review findings (rev-2 driver): scope (U5 → ScrapeConfig CR, U14 → prerequisites section), architecture (file-authoring atomicity in U3+U6, dual-fanout single-message UX, orphan-Pending reconciler, NetworkPolicy gap, image digest pinning), security (FastAPI raw-body discipline, RBAC Secret split, `Manage Messages` OAuth, HMAC rotation contract), reliability (AM groupInterval per-route override, SQLite WAL mode, probe timing for Longhorn cold-start, Discord rate-limit handling, INSERT ON CONFLICT, liveness SQL check, ScrapeTargetDown rule, adoption attempt cap, HTTP timeouts), testing (future-timestamp test, nonce determinism, reconciler full case enumeration, state machine 10-transition table, /metrics counter assertions, U8 negative-fixture meta-assertion, flap window-edge fixture, burst load test).

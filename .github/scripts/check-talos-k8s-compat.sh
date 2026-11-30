@@ -21,8 +21,8 @@
 set -euo pipefail
 
 REPO_ROOT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
-UPGRADE_SETTINGS="clusters/main/kubernetes/flux-system/flux/upgradesettings.yaml"
-TALCONFIG="clusters/main/talos/talconfig.yaml"
+UPGRADE_SETTINGS="kubernetes/flux-system/flux/upgradesettings.yaml"
+TALCONFIG="talos/talconfig.yaml"
 CONSTANTS_BASE="https://raw.githubusercontent.com/siderolabs/talos"
 CONSTANTS_PATH="pkg/machinery/constants/constants.go"
 

@@ -14,8 +14,8 @@ Both files must carry the same values; CI fails if they drift apart.
 
 | File | Keys | Consumed by |
 |------|------|-------------|
-| `clusters/main/kubernetes/flux-system/flux/upgradesettings.yaml` | `TALOS_VERSION`, `KUBERNETES_VERSION` | Flux substitution into the system-upgrade plans |
-| `clusters/main/talos/talconfig.yaml` | `talosVersion`, `kubernetesVersion` | `forgetool cluster genconfig` / talhelper |
+| `kubernetes/flux-system/flux/upgradesettings.yaml` | `TALOS_VERSION`, `KUBERNETES_VERSION` | Flux substitution into the system-upgrade plans |
+| `talos/talconfig.yaml` | `talosVersion`, `kubernetesVersion` | `forgetool cluster genconfig` / talhelper |
 
 Renovate bumps both files; its Talos/kubelet rule attaches `do-not-merge`, so a
 human merges them.
@@ -45,7 +45,7 @@ Run it locally before pushing a bump:
 ## Why one PR bumping both self-orders
 
 The two system-upgrade plans in
-`clusters/main/kubernetes/core/system-upgrade-controller-plans/app/` select nodes
+`kubernetes/core/system-upgrade-controller-plans/app/` select nodes
 by the `feature.node.kubernetes.io/system-os_release.VERSION_ID` label:
 
 - `talos` plan: `VERSION_ID NotIn [${TALOS_VERSION}]` -> runs on nodes still on

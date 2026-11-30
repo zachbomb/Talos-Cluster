@@ -55,7 +55,7 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.normpath(os.path.join(
-    HERE, "../../clusters/main/kubernetes/system/kube-prometheus-stack/app"))
+    HERE, "../../kubernetes/system/kube-prometheus-stack/app"))
 ENDPOINT = ("http://kube-prometheus-stack-prometheus."
             "kube-prometheus-stack:9090/api/v1/query")
 

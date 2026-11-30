@@ -4,7 +4,7 @@ In-cluster human-in-the-loop receiver for Prometheus Alertmanager. Posts
 Discord button messages for alerts carrying a `remediation: <playbook>` label;
 on Approve, launches a Kubernetes Job to run the named playbook.
 
-Lives at `clusters/main/kubernetes/system/alert-remediation/` (manifests).
+Lives at `kubernetes/system/alert-remediation/` (manifests).
 This directory holds the receiver source.
 
 Plan: `docs/plans/2026-05-07-001-feat-alerting-hitl-framework-plan.md`

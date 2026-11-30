@@ -25,8 +25,8 @@ name: "Talos/Kubernetes version compat"
 on:
   pull_request:
     paths:
-      - "clusters/main/kubernetes/flux-system/flux/upgradesettings.yaml"
-      - "clusters/main/talos/talconfig.yaml"
+      - "kubernetes/flux-system/flux/upgradesettings.yaml"
+      - "talos/talconfig.yaml"
       - ".github/scripts/check-talos-k8s-compat.sh"
       - ".github/workflows/talos-k8s-compat.yaml"
 

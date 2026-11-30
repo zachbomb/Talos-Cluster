@@ -32,7 +32,7 @@ emit the redundant post-input `-ss`, or use `-copyts`/`-noaccurate_seek`) — re
 to the client/SideQuest session that owns Tunarr upstream work.
 
 ## Local workaround (deployed) — `ffmpeg-wrap.sh`
-`clusters/main/kubernetes/apps/media/tunarr/app/ffmpeg-wrap.sh` strips the first
+`kubernetes/apps/media/tunarr/app/ffmpeg-wrap.sh` strips the first
 post-input `-ss <v>` that duplicates the pre-input `-ss`, then **`exec`s** the real
 `/usr/bin/ffmpeg` (so SIGKILL from Tunarr teardown hits ffmpeg directly — no orphaned
 realtime process). Non-duplicate commands pass through unchanged; only the dup `-ss`
@@ -49,7 +49,7 @@ is removed, so audio-track mapping / language selection is untouched.
 IP=192.168.10.205                                   # tunarr LB
 # copy wrapper into the pod's local PVC (persists across rolls):
 POD=$(kubectl get pods -n media --no-headers | awk '/^tunarr-app-template-[0-9a-f]/{print $1}'|tail -1)
-kubectl cp clusters/main/kubernetes/apps/media/tunarr/app/ffmpeg-wrap.sh \
+kubectl cp kubernetes/apps/media/tunarr/app/ffmpeg-wrap.sh \
   media/$POD:/root/.local/share/tunarr/ffmpeg-wrap -c tunarr-app-template
 kubectl exec -n media $POD -c tunarr-app-template -- chmod +x /root/.local/share/tunarr/ffmpeg-wrap
 # point ffmpegExecutablePath at it (GET-modify-PUT /api/ffmpeg-settings):

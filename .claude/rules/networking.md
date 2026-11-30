@@ -1,11 +1,11 @@
 ---
 paths:
-- clusters/main/kubernetes/kube-system/**
-- clusters/main/kubernetes/system/metallb/**
-- clusters/main/kubernetes/system/longhorn/**
-- clusters/main/kubernetes/system/cert-manager/**
-- clusters/main/kubernetes/core/cilium/**
-- clusters/main/kubernetes/core/blocky/**
+- kubernetes/kube-system/**
+- kubernetes/system/metallb/**
+- kubernetes/system/longhorn/**
+- kubernetes/system/cert-manager/**
+- kubernetes/core/cilium/**
+- kubernetes/core/blocky/**
 ---
 
 # Cilium Gotchas

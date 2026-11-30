@@ -49,3 +49,10 @@ __pycache__/
 
 # Playwright MCP session artifacts
 .playwright-mcp/
+
+# Moved from clusters/main/.gitignore in the ClusterTool v5 layout move (2026-11-30)
+*sopssecret.secret.yaml
+kubernetes/**/bootstrap-values.yaml.ct
+*kubeconfig
+talos/clusterconfig
+talos/talconfig.json

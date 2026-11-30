@@ -105,7 +105,7 @@ expired from disabled.
 
 ## Fix — operator action in two UIs, NOT a repo change
 
-Nothing in `clusters/main/kubernetes/system/uptime-kuma/` is wrong. The credential lives
+Nothing in `kubernetes/system/uptime-kuma/` is wrong. The credential lives
 in Home Assistant's config entry, which is not managed by this repo.
 
 1. **uptime-kuma** (`http://192.168.10.245:3001`) → profile menu → **Settings → API Keys
@@ -155,7 +155,7 @@ kubectl logs -n monitoring deploy/uptime-kuma --tail=50 | grep -i api-auth   # s
 ## The alert that now catches this
 
 `homeassistant-telemetry-health` in
-`clusters/main/kubernetes/system/kube-prometheus-stack/app/prometheusrule-meta.yaml`
+`kubernetes/system/kube-prometheus-stack/app/prometheusrule-meta.yaml`
 fires `UptimeKumaHAIntegrationDown` when every `sensor.uptime_kuma_*` entity reports
 unavailable for 15 minutes while the Home Assistant scrape target is still up.
 
