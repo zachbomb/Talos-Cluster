@@ -21,7 +21,7 @@
 set -eu
 
 # Path rules mirrored from .sops.yaml creation_rules (keep in sync if it changes).
-secret_path_re='^clusters.*kubernetes.*values\.ya?ml$|\.secret\.ya?ml$|(^|/)clusterenv\.yaml$|(^|/)talsecret\.yaml$|^talos/patches/.*\.secret\.ya?ml$'
+secret_path_re='^kubernetes/.*values\.ya?ml$|\.secret\.ya?ml$|\.sops\.ya?ml$|^talos/patches/.*\.secret\.ya?ml$'
 
 # Only added/copied/modified staged files (skip deletions).
 staged=$(git diff --cached --name-only --diff-filter=ACM || true)

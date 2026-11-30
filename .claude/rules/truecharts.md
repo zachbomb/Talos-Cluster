@@ -1,6 +1,6 @@
 ---
 paths:
-- clusters/**/helm-release.yaml
+- kubernetes/**/helm-release.yaml
 ---
 
 # TrueCharts HelmRelease Patterns

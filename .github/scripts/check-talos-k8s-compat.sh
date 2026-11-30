@@ -10,7 +10,7 @@
 # merges.
 #
 # Checks, in order:
-#   1. upgradesettings.yaml and talconfig.yaml agree on both versions.
+#   1. upgradesettings.yaml and talos/clustertool.yaml agree on both versions.
 #   2. Fetch constants.go for the pinned Talos tag from siderolabs/talos. Any
 #      fetch or parse failure is a hard failure; this never fails open.
 #   3. KUBERNETES_VERSION minor <= DefaultKubernetesVersion minor.
@@ -22,7 +22,7 @@ set -euo pipefail
 
 REPO_ROOT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 UPGRADE_SETTINGS="kubernetes/flux-system/flux/upgradesettings.yaml"
-TALCONFIG="talos/talconfig.yaml"
+TALCONFIG="talos/clustertool.yaml"
 CONSTANTS_BASE="https://raw.githubusercontent.com/siderolabs/talos"
 CONSTANTS_PATH="pkg/machinery/constants/constants.go"
 
