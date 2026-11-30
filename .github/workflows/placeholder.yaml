@@ -7,7 +7,34 @@ concurrency:
   group: ${{ github.head_ref }}-placeholder
   # cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
+
+  # Renders changed TrueCharts HelmReleases against the chart version they pin.
+  # automerge.yaml only merges when this whole workflow concludes `success`.
+  helm-values:
+    name: TrueCharts values render
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+
+      - name: Render changed HelmReleases
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || pip install --user pyyaml
+          mapfile -t files < <(git diff --name-only --diff-filter=AM "$BASE_SHA" "$HEAD_SHA" -- '*helm-release.yaml')
+          if [ "${#files[@]}" -eq 0 ]; then echo "no HelmRelease changes"; exit 0; fi
+          .github/scripts/validate-helm-values.sh "${files[@]}"
 
   placeholder:
     name: Placeholder PR Tests

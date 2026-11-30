@@ -8,6 +8,10 @@ on:
 
 jobs:
   automerge:
+    # Only merge when the PR checks in "Placeholder" (incl. the TrueCharts
+    # values render) succeeded. workflow_run fires on ANY conclusion, so
+    # without this a failing check still auto-merged (jellyfin 25.3.6, Nov 14).
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
