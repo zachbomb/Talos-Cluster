@@ -17,6 +17,21 @@
       "description": "Stay on stable Sonarr v4 until v5 leaves pre-release."
     },
     {
+      // TrueCharts common2026 chart majors (Nov 2026) silently change the
+      // bundled CNPG database: a top-level `cnpg:` key is ignored and
+      // `dependencies.postgresql` defaults ON with PostgreSQL 18. Rendered
+      // 2026-11-30: blocky + tandoor (cnpg disabled on purpose) would get a NEW
+      // PG18 cluster; immich + paperless jump PG16 -> PG18 and immich's CNPG
+      // backups are dropped (they now need the Barman Cloud plugin). Values
+      // must be migrated to `dependencies.postgresql` (pgVersion pinned) by hand.
+      // matchDepNames (not matchPackageNames): see the Longhorn rule below.
+      "matchDepNames": ["blocky", "tandoor-recipes", "paperless-ngx", "immich"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["do-not-merge"],
+      "description": "DB-backed TrueCharts majors need a manual CNPG -> dependencies.postgresql migration."
+    },
+    {
       // Longhorn: MANUAL-MERGE ONLY. The 1.11.2 -> 1.12.0 auto-upgrade (PR #4177,
       // June 2026) caused a cluster-wide outage — the instance-manager liveness
       // probe death-spiraled on this single node. The previous rule used
