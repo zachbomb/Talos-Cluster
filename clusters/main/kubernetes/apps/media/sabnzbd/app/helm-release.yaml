@@ -239,9 +239,6 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
     workload:
       main:
-        service:
-          main:
-            enabled: false
         podSpec:
           containers:
             main:

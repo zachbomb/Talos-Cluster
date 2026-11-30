@@ -41,7 +41,12 @@ spec:
       repository: ghcr.io/home-operations/plex
       pullPolicy: IfNotPresent
       tag: 1.43.5.11079
-      existingPullSecret: ""
+    # Image for the tx-purge sidecar (selected via its `imageSelector`); a
+    # container-level `image:` is not part of the chart schema.
+    alpineImage:
+      repository: alpine
+      pullPolicy: IfNotPresent
+      tag: "3.24"
     persistence:
       config:
         size: 25Gi
@@ -331,9 +336,7 @@ spec:
             # needs no extra capabilities. `$$` is for Flux envsubst.
             tx-purge:
               enabled: true
-              image:
-                repository: alpine
-                tag: "3.24"
+              imageSelector: alpineImage
               command:
                 - /bin/sh
                 - -c

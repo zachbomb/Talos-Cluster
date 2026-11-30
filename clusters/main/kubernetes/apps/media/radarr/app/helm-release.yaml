@@ -114,10 +114,12 @@ spec:
         enabled: true
         size: 15Gi
         readOnly: false
-        main:
-          mountPath: /config
-        exportarr:
-          mountPath: /config
+        targetSelector:
+          main:
+            main:
+              mountPath: /config
+            exportarr:
+              mountPath: /config
         volsync:
           - name: config
             credentials: s3

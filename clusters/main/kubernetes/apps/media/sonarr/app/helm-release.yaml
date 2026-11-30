@@ -109,12 +109,13 @@ spec:
       config:
         enabled: true
         size: 5Gi
-        main:
-          enabled: true
-          mountPath: /config
-        exportarr:
-          mountPath: /config
-          readOnly: true
+        targetSelector:
+          main:
+            main:
+              mountPath: /config
+            exportarr:
+              mountPath: /config
+              readOnly: true
         volsync:
           - name: config
             type: restic

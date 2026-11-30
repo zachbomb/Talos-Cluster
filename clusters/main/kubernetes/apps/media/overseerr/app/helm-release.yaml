@@ -77,11 +77,9 @@ spec:
     persistence:
       config:
         size: 2Gi
-        main:
-          enabled: true
-          # Seerr's Dockerfile sets WORKDIR /app and writes to ./config/DOCKER —
-          # so the in-container config dir is /app/config, not /config.
-          mountPath: /app/config
+        # Seerr's Dockerfile sets WORKDIR /app and writes to ./config/DOCKER —
+        # so the in-container config dir is /app/config, not /config.
+        mountPath: /app/config
         volsync:
           - name: config
             type: restic

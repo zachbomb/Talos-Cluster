@@ -38,9 +38,6 @@ spec:
       TUNARR__PORT: "8000"
     workload:
       main:
-        args:
-          - "--port"
-          - "8000"
         podSpec:
           containers:
             main:
@@ -204,9 +201,8 @@ spec:
                     timeoutSeconds: 10
             cache-purge:
               enabled: true
-              image:
-                repository: alpine
-                tag: "3.24"
+              # No `imageSelector`: runs the main `image` (tunarr), which ships the
+              # curl and jq the script needs (alpine has neither preinstalled).
               command:
                 - /bin/sh
                 - -c

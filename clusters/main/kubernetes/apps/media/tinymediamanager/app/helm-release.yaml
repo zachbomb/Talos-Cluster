@@ -88,8 +88,7 @@ spec:
         enabled: true
         size: 2Gi
         readOnly: false
-        main:
-          mountPath: /data
+        mountPath: /data
         volsync:
           - name: config
             type: restic

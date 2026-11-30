@@ -227,9 +227,6 @@ spec:
           resources:
             limits:
               truecharts.org/tun: 1
-        killSwitch: true
-        excludedNetworks_IPv4:
-          - 192.168.10.0/24
     resources:
       requests:
         memory: 256Mi

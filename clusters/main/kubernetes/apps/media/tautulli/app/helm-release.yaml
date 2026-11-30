@@ -32,7 +32,8 @@ spec:
       pullPolicy: IfNotPresent
       tag: v2.19.1
     securityContext:
-      readOnlyRootFilesystem: false
+      container:
+        readOnlyRootFilesystem: false
     credentials:
       s3:
         type: s3
