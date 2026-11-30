@@ -54,7 +54,6 @@ spec:
                 expandObjectName: false
           nginx:
             enabled: false
-            ingressClassName: internal
           certManager:
             enabled: true
             certificateIssuer: wethecommon-prod-cert

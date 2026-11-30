@@ -56,7 +56,6 @@ spec:
         integrations:
           nginx:
             enabled: false
-            ingressClassName: internal
           traefik:
             enabled: true
             entrypoints:
