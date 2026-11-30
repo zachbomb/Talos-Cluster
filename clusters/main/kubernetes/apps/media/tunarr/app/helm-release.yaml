@@ -707,13 +707,14 @@ spec:
         server: 192.168.10.123
         mountPath: /media
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       movies:
         enabled: true
         type: nfs
@@ -721,13 +722,14 @@ spec:
         server: 192.168.10.123
         mountPath: /movies
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       tv:
         enabled: true
         type: nfs
@@ -735,13 +737,14 @@ spec:
         server: 192.168.10.123
         mountPath: /tv
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       music:
         enabled: true
         type: nfs
@@ -749,13 +752,14 @@ spec:
         server: 192.168.10.123
         mountPath: /music
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       xmltv:
         enabled: true
         type: nfs
@@ -763,13 +767,14 @@ spec:
         server: 192.168.10.123
         mountPath: /xmltv
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       dizquetv:
         enabled: true
         type: nfs
@@ -777,13 +782,14 @@ spec:
         server: 192.168.10.123
         mountPath: /.dizquetv
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       backups:
         enabled: true
         type: nfs
@@ -791,13 +797,14 @@ spec:
         server: 192.168.10.123
         mountPath: /backups
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       transcoding:
         enabled: true
         # 2026-09-14: 5Gi -> 32Gi. Measured steady state is up to 1.29 GB PER

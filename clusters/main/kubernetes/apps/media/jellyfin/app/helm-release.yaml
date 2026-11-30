@@ -164,13 +164,14 @@ spec:
         mountPath: /movies
         readOnly: true
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       tv:
         enabled: true
         type: nfs
@@ -179,13 +180,14 @@ spec:
         mountPath: /tv
         readOnly: true
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       music:
         enabled: true
         type: nfs
@@ -194,13 +196,14 @@ spec:
         mountPath: /music
         readOnly: true
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
     securityContext:
       container:
         runAsUser: 1000

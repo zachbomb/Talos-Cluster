@@ -101,13 +101,14 @@ spec:
         server: 192.168.10.123
         mountPath: /media
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       movies:
         enabled: true
         type: nfs
@@ -115,13 +116,14 @@ spec:
         server: 192.168.10.123
         mountPath: /movies
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       tv:
         enabled: true
         type: nfs
@@ -129,13 +131,14 @@ spec:
         server: 192.168.10.123
         mountPath: /tv
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       downloads:
         enabled: true
         type: nfs
@@ -143,13 +146,14 @@ spec:
         server: 192.168.10.123
         mountPath: /usenet
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
     securityContext:
       container:
         UMASK: "022"

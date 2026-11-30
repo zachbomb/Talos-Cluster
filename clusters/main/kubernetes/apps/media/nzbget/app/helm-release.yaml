@@ -128,13 +128,14 @@ spec:
         path: /mnt/Pibbs-Horde/media/data
         mountPath: /media
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       movies:
         enabled: true
         type: nfs
@@ -142,13 +143,14 @@ spec:
         path: /mnt/Pibbs-Horde/media/data/media/movies
         mountPath: /movies
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       tv:
         enabled: true
         type: nfs
@@ -156,13 +158,14 @@ spec:
         path: /mnt/Pibbs-Horde/media/data/media/tv
         mountPath: /tv
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       music:
         enabled: true
         type: nfs
@@ -170,13 +173,14 @@ spec:
         path: /mnt/Pibbs-Horde/media/data/media/music
         mountPath: /music
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       downloads:
         enabled: true
         type: nfs
@@ -184,13 +188,14 @@ spec:
         path: /mnt/Pibbs-Horde/media/data/usenet
         mountPath: /usenet
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
     resources:
       requests:
         memory: 128Mi

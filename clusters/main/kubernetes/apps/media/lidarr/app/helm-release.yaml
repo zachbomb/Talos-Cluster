@@ -137,13 +137,14 @@ spec:
         server: 192.168.10.123
         mountPath: /media
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       music:
         enabled: true
         type: nfs
@@ -151,13 +152,14 @@ spec:
         server: 192.168.10.123
         mountPath: /music
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       downloads:
         enabled: true
         type: nfs
@@ -165,13 +167,14 @@ spec:
         server: 192.168.10.123
         mountPath: /usenet
         mountOptions:
-          - nfsvers=4
-          - tcp
-          - intr
-          - hard
-          - noatime
-          - nodiratime
-          - nolock
+          - key: nfsvers
+            value: "4"
+          - key: tcp
+          - key: intr
+          - key: hard
+          - key: noatime
+          - key: nodiratime
+          - key: nolock
       backup:
         enabled: true
         size: 2Gi
