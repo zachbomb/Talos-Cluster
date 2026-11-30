@@ -16,10 +16,11 @@ The repository contains declarative infrastructure-as-code for a production home
 ### Cluster Management (ClusterTool)
 
 ```bash
-# ClusterTool 4.x is THE tool for this repo (talhelper-style talconfig.yaml layout).
+# ClusterTool 4.x is the tool for this repo UNTIL the v5 migration lands
+# (docs/plans/2026-11-30-001-clustertool-v5-migration-plan.md).
 #   - forgetool (3.0.2 local, 4.1.1 upstream, stalled since May 2026) rejects current Talos versions.
-#   - ClusterTool 5.x (Nov 2026) replaced talconfig.yaml with native Talos config + talos/clustertool.yaml
-#     and has NO migration path (upstream recommends a fresh bootstrap). Do not upgrade to 5.x in place.
+#   - ClusterTool 5.x needs the v5 layout (./talos, ./kubernetes, kubernetes/config/cluster-secrets.sops.yaml);
+#     it cannot read talconfig.yaml. Don't point a v5 binary at this repo before that migration.
 ./clustertool genconfig         # Generate Talos machine configs (DECRYPTS SOPS files in place: run checkcrypt/encrypt after)
 ./clustertool talos apply       # Apply Talos config to nodes (a full apply can REBOOT; see memory/apply-drift notes)
 ./clustertool talos upgrade     # Upgrade Talos + Kubernetes
