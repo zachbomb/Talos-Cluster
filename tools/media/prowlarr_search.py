@@ -31,7 +31,7 @@ argv (argv leaks into shell history and process listings):
     PROWLARR_URL   default http://192.168.10.10:9696
     PROWLARR_API   required
 
-Note the Prowlarr key is NOT in clusters/main/clusterenv.yaml or the
+Note the Prowlarr key is NOT in kubernetes/config/cluster-secrets.sops.yaml (formerly clusterenv.yaml) or the
 cluster-config ConfigMap; it lives in the homepage pod's services.yaml widget
 block. Pull it from there into the env rather than pasting it on a command line.
 

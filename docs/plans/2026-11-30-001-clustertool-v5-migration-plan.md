@@ -103,3 +103,28 @@ Touch list:
 - Does v5's bootstrap-state detection recognise our existing cluster cleanly, so `talos apply` never offers to bootstrap? Answer **no** if it asks. Check `pkg/gencmd/bootstrap_state.go` behaviour on first use.
 - Schematic ID for the current extension list (it may differ from `a627a843...` if extensions changed since 1.13.5).
 - Whether to keep `eth0` naming (`net.ifnames=0`) or move to v5's `mgmt` link alias.
+
+## 7. Status 2026-11-30 (branch `clustertool-v5`)
+
+Built and verified, not yet cut over:
+- **Layout:** `clusters/main/kubernetes` → `kubernetes/`, `repositories` → `kubernetes/repositories`, `clusters/main/talos` → `talos/`. Every path is rewritten. Verified identical: both roots and all 108 child Kustomizations build exactly the same 434 objects as before (line-by-line diff).
+- **Settings:** `kubernetes/config/cluster-secrets.sops.yaml` (147 vars, incl. new `CONTROL1IP`, `GIT_REPOSITORY`), still applied by the `flux` Kustomization (`../../config`), so it is never pruned. `clusterenv.yaml` removed. The `cluster-config` ConfigMap stays until stage 2b-2.
+- **Talos:** `talos/clustertool.yaml` + 17 native 1.14 documents that reproduce the LIVE node, not talconfig.yaml (they had drifted). **`clustertool genconfig` (v5.0.0) completes successfully.** `talosctl apply-config --dry-run` against the node reports "Applied configuration without a reboot".
+  - Kept on purpose: legacy `machine.kubelet` (the 1.14 `KubeletConfig` doc has no `extraMounts`; Longhorn's default disk is `/var/lib/longhorn`); PodSecurity defaults pinned to `privileged` (the 1.14 default `baseline` would reject pods); control-plane taint deleted; flannel deleted; kube-proxy off.
+  - Changes the first apply WILL make: drops the dead `encryption-config` / `audit-policy` files and their API server mounts; containerd v3 keys; `nfsmount.conf` via `EtcFileConfig`; Talos 1.14 defaults (e.g. `FilesystemTrimConfig`).
+  - Never applied, decide separately: talconfig's 10Gb TCP sysctls, inotify limits, `vm.nr_hugepages=1024` (2 GiB), kernel modules nvme_tcp/vfio_pci/uio_pci_generic/i915, PodSecurity exemptions list, scheduler PodTopologySpread profile.
+- **CI/tooling:** `talos-config-validate.yaml` replays genconfig with talosctl (no talhelper, no age key; verified locally), the compat check reads `talos/clustertool.yaml`, the pre-commit SOPS guard covers `*.sops.yaml`, and the `.claude/rules` globs and CLAUDE.md are updated.
+
+## 8. Cutover runbook
+
+The roots are `flux-entry` (path `./clusters/main/kubernetes`, self-managed) and `flux-entry-repos` (path `./repositories`, applied at bootstrap, not self-managed). The `cluster` GitRepository already includes `/kubernetes` (pre-step pushed 68e7c4700).
+
+1. Check: `flux get kustomizations` all Ready; recent VolSync and CNPG backups exist.
+2. Suspend the two roots: `flux suspend kustomization flux-entry flux-entry-repos`. Children keep running on their last applied revision.
+3. Merge `clustertool-v5` into `main` and push.
+4. Repoint the roots in the cluster:
+   `kubectl -n flux-system patch kustomization flux-entry --type merge -p '{"spec":{"path":"./kubernetes"}}'`
+   `kubectl -n flux-system patch kustomization flux-entry-repos --type merge -p '{"spec":{"path":"./kubernetes/repositories"}}'`
+5. Resume `flux-entry-repos` first: it re-applies the GitRepository (include list becomes `/kubernetes` only) and the Helm repos. Then resume `flux-entry`: it re-applies all 108 child Kustomizations with their new `spec.path`.
+6. Watch: no "pruned"/"deleted" lines in kustomize-controller events, all Kustomizations Ready on the new revision. Kustomization names are unchanged, so children keep their inventories.
+7. Rollback: `git revert` the merge, patch both paths back, resume.

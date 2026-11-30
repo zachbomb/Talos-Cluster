@@ -5,9 +5,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Repository Overview
 
 This is a **Talos Linux Kubernetes cluster** managed through **GitOps** using:
-- **Talos Linux** - Immutable Kubernetes OS (version in `talos/talconfig.yaml`)
+- **Talos Linux** - Immutable Kubernetes OS (version in `talos/clustertool.yaml`)
 - **Flux CD** - GitOps continuous delivery
-- **ClusterTool** - Cluster lifecycle management (binary at repo root, gitignored)
+- **ClusterTool v5** - Cluster lifecycle management (binary at repo root, gitignored; native Talos config, one cluster per repo)
 
 The repository contains declarative infrastructure-as-code for a production home lab cluster running ~70+ applications including a comprehensive media automation stack.
 
@@ -16,13 +16,14 @@ The repository contains declarative infrastructure-as-code for a production home
 ### Cluster Management (ClusterTool)
 
 ```bash
-# ClusterTool 4.x is the tool for this repo UNTIL the v5 migration lands
-# (docs/plans/2026-11-30-001-clustertool-v5-migration-plan.md).
-#   - forgetool (3.0.2 local, 4.1.1 upstream, stalled since May 2026) rejects current Talos versions.
-#   - ClusterTool 5.x needs the v5 layout (./talos, ./kubernetes, kubernetes/config/cluster-secrets.sops.yaml);
-#     it cannot read talconfig.yaml. Don't point a v5 binary at this repo before that migration.
-./clustertool genconfig         # Generate Talos machine configs (DECRYPTS SOPS files in place: run checkcrypt/encrypt after)
-./clustertool talos apply       # Apply Talos config to nodes (a full apply can REBOOT; see memory/apply-drift notes)
+# ClusterTool v5 (layout migrated 2026-11-30, docs/plans/2026-11-30-001-clustertool-v5-migration-plan.md).
+# Run from the repo root (it reads ./talos, ./kubernetes and ./.sops.yaml, and needs ./age.agekey).
+# Config: talos/clustertool.yaml (inventory, versions, bootstrap steps) + talos/patches/{all,control-plane,nodes/<name>}/.
+# Variables: kubernetes/config/cluster-secrets.sops.yaml. Talos secrets: talos/secrets.sops.yaml.
+# forgetool and ClusterTool 4 (talhelper talconfig.yaml) no longer apply to this repo.
+./clustertool genconfig         # Generate talos/generated/<node>.yaml (DECRYPTS SOPS files in place, even on failure:
+                                #   afterwards `git diff --name-only` + `git checkout -- <files>` if none had real edits)
+./clustertool talos apply -- --dry-run  # Preview first; extra args go straight to talosctl apply-config
 ./clustertool talos upgrade     # Upgrade Talos + Kubernetes
 ./clustertool talos health      # Health check
 ./clustertool encrypt           # Encrypt all files per .sops.yaml (auto-stages them: reset the index before a targeted commit)
@@ -34,12 +35,11 @@ The repository contains declarative infrastructure-as-code for a production home
 ### Secrets Management (SOPS)
 
 ```bash
-sops clusters/main/clusterenv.yaml                    # Decrypt for editing (re-encrypts on save)
-sops --decrypt clusters/main/clusterenv.yaml           # Decrypt to view only
-sops --encrypt --in-place clusters/main/clusterenv.yaml  # Re-encrypt after editing
+sops kubernetes/config/cluster-secrets.sops.yaml        # Edit cluster variables (re-encrypts on save)
+sops set --value-stdin kubernetes/config/cluster-secrets.sops.yaml '["stringData"]["KEY"]'  # Add one var (value as a JSON string on stdin)
 ```
 
-**Critical:** `.sops.yaml` defines encryption rules with `encrypted_regex` patterns. For `values.yaml` and `.secret.yaml` files, only fields matching the regex are encrypted (e.g., `password`, `secret`, `key`, `token`, `data`, `stringData`), not the entire file. For `clusterenv.yaml` and `talsecret.yaml`, the entire file is encrypted.
+**Critical:** `.sops.yaml` defines encryption rules with `encrypted_regex` patterns. For `values.yaml` and `.secret.yaml` files, only fields matching the regex are encrypted (e.g., `password`, `secret`, `key`, `token`, `data`, `stringData`), not the entire file. For `talos/secrets.sops.yaml`, the entire file is encrypted. `cluster-secrets.sops.yaml` values must be quoted strings.
 
 ### Flux Operations
 
@@ -58,7 +58,7 @@ flux reconcile source git cluster                      # Fetch latest git change
 3. Flux auto-reconciles within 30 minutes (or force with `flux reconcile`)
 4. Check status: `flux get all --status-selector ready=false`
 
-For Talos config changes: edit `talconfig.yaml` or patches, run `./clustertool genconfig`, commit generated files.
+For Talos config changes: edit `talos/patches/**` (native Talos 1.14 documents), run `./clustertool genconfig`, restore any files it decrypted, then `./clustertool talos apply -- --dry-run`. `talos/generated/` is gitignored.
 
 ## Architecture
 
@@ -77,13 +77,13 @@ Manifests live in `kubernetes/` organized in 6 dependency layers:
 
 ```
 Git Push → Flux GitRepository (30m poll) → flux-entry.yaml
-  → Loads repositories/* (Helm/Git/OCI repos)
-  → SOPS decryption + variable substitution from clusterenv.yaml
+  → Loads kubernetes/repositories/* (Helm/Git/OCI repos; Kustomization flux-entry-repos)
+  → SOPS decryption + variable substitution from the cluster-secrets Secret
   → Layer-by-layer deployment
   → HelmReleases/Kustomizations applied
 ```
 
-All manifests use `${VARIABLE}` syntax. Variables come from `cluster-config` ConfigMap (generated from SOPS-decrypted `clusterenv.yaml`). Common: `${BASE_DOMAIN}`, `${VIP}`, `${S3URL}`, `${S3KEY}`, per-app `${APP_IP}` and `${APP_API}`.
+All manifests use `${VARIABLE}` syntax. Variables come from the `cluster-secrets` Secret (`kubernetes/config/cluster-secrets.sops.yaml`, also read by ClusterTool). Common: `${BASE_DOMAIN}`, `${VIP}`, `${S3URL}`, `${S3KEY}`, per-app `${APP_IP}` and `${APP_API}`.
 
 ### Standard Component Structure
 
@@ -170,15 +170,16 @@ Located in `scripts/` (gitignored). Run from repo root:
 
 ## Critical Files
 
-- **clusters/main/clusterenv.yaml** - All cluster variables (SOPS encrypted, single source of truth)
-- **talos/talconfig.yaml** - Talos cluster definition (versions, nodes, patches)
+- **kubernetes/config/cluster-secrets.sops.yaml** - All cluster variables (SOPS encrypted, single source of truth)
+- **talos/clustertool.yaml** + **talos/patches/** - Talos cluster definition (versions, nodes, native config documents)
+- **talos/secrets.sops.yaml** - Talos PKI/secrets bundle (SOPS, whole file)
 - **kubernetes/flux-entry.yaml** - Root Flux Kustomization
 - **.sops.yaml** - Encryption rules (DO NOT MODIFY without careful consideration)
 - **age.agekey** - Encryption key (NEVER COMMIT, gitignored)
 
 ## Network Configuration
 
-All IPs defined in `clusterenv.yaml`:
+All IPs defined in `kubernetes/config/cluster-secrets.sops.yaml`:
 - VIP: 192.168.10.167 (Control plane), Gateway: 192.168.10.1
 - MetalLB Range: 192.168.10.193-254
 - Traefik: .196 (primary ingress), Blocky DNS: .195
@@ -195,5 +196,5 @@ DNS resolution: Blocky uses k8sgateway which reads Kubernetes Ingress status IPs
 4. **Renovate comments** - Track versions with `# renovate: datasource=... depName=...`
 5. **3 retries** - Standard for HelmRelease install/upgrade remediation
 6. **Namespace per app** - Each app in its own namespace
-7. **LoadBalancer IP pre-assignment** - All IPs in clusterenv.yaml, always set `metallb.io/loadBalancerIPs` annotation
+7. **LoadBalancer IP pre-assignment** - All IPs in cluster-secrets.sops.yaml, always set `metallb.io/loadBalancerIPs` annotation
 8. **Homepage integration** - Include homepage annotations for dashboard visibility

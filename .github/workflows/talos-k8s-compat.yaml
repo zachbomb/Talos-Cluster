@@ -4,7 +4,7 @@ name: "Talos/Kubernetes version compat"
 # pinned Talos release can run. Talos's ceiling is DefaultKubernetesVersion in
 # pkg/machinery/constants/constants.go at the Talos tag; the script fetches it
 # and compares minors. It also fails when upgradesettings.yaml and
-# talconfig.yaml disagree with each other, and it fails closed when the
+# talos/clustertool.yaml disagree with each other, and it fails closed when the
 # upstream fetch fails.
 #
 # Automerge gating follows the existing do-not-merge pattern (see
@@ -26,7 +26,7 @@ on:
   pull_request:
     paths:
       - "kubernetes/flux-system/flux/upgradesettings.yaml"
-      - "talos/talconfig.yaml"
+      - "talos/clustertool.yaml"
       - ".github/scripts/check-talos-k8s-compat.sh"
       - ".github/workflows/talos-k8s-compat.yaml"
 

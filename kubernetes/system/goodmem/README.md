@@ -24,7 +24,7 @@ kubectl rollout status -n goodmem deployment/goodmem
 goodmem init --server https://goodmem.${BASE_DOMAIN} --save-config=false
 
 # 3. Capture the printed API key (starts with gm_) and save into clusterenv:
-sops clusters/main/clusterenv.yaml
+sops kubernetes/config/cluster-secrets.sops.yaml
 # add: GOODMEM_API_KEY: gm_<your_key_here>
 
 # 4. Configure the goodmem MCP plugin (in any Claude Code session):

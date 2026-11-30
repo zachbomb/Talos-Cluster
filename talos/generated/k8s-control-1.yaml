@@ -1,0 +1,496 @@
+version: v1alpha1
+debug: false
+persist: true
+machine:
+    type: controlplane
+    token: pvjnnj.du9lod9fqkv9zzsr
+    ca:
+        crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJQakNCOGFBREFnRUNBaEIvdG5UMGR6d0FvcFRIZkw2VHJZRkJNQVVHQXl0bGNEQVFNUTR3REFZRFZRUUsKRXdWMFlXeHZjekFlRncweU5UQTVNVEV5TVRVd05EbGFGdzB6TlRBNU1Ea3lNVFV3TkRsYU1CQXhEakFNQmdOVgpCQW9UQlhSaGJHOXpNQ293QlFZREsyVndBeUVBQjR5Y0xyMlRrTDcyU1RPM2hYZVpHK0JxZlpxbzRJM0V1NlovCmdsZHdUMmVqWVRCZk1BNEdBMVVkRHdFQi93UUVBd0lDaERBZEJnTlZIU1VFRmpBVUJnZ3JCZ0VGQlFjREFRWUkKS3dZQkJRVUhBd0l3RHdZRFZSMFRBUUgvQkFVd0F3RUIvekFkQmdOVkhRNEVGZ1FVLys3dTdCcklBNXFFVjRSbAo3blZQZERsRmh2Y3dCUVlESzJWd0EwRUFDZjBkRDRSL0tzUTROa1pRVzhoNW1EQzdCdnREaHZMcXBZVzcwMS96CjdjSlFGVWpoZzZVOFZoSCtZa0czN0dCRXQrY3AyeVBaMWd3Y28vN0FRQnNNQ3c9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+        key: LS0tLS1CRUdJTiBFRDI1NTE5IFBSSVZBVEUgS0VZLS0tLS0KTUM0Q0FRQXdCUVlESzJWd0JDSUVJS3daNXhEdGV3VS85RmdjSExqZDdLVVNxQlBrbjhpejVzOUlCTkpxdEpHSQotLS0tLUVORCBFRDI1NTE5IFBSSVZBVEUgS0VZLS0tLS0K
+    certSANs:
+        - 127.0.0.1
+        - 192.168.10.167
+    kubelet:
+        extraArgs:
+            rotate-server-certificates: "true"
+        extraMounts:
+            - destination: /var/openebs/local
+              type: bind
+              source: /var/openebs/local
+              options:
+                - bind
+                - rshared
+                - rw
+            - destination: /var/lib/longhorn
+              type: bind
+              source: /var/lib/longhorn
+              options:
+                - bind
+                - rshared
+                - rw
+            - destination: /var/mnt/longhorn-ssd
+              type: bind
+              source: /var/mnt/longhorn-ssd
+              options:
+                - bind
+                - rshared
+                - rw
+        extraConfig:
+            imageMaximumGCAge: 168h
+            maxPods: 250
+            shutdownGracePeriod: 15s
+            shutdownGracePeriodCriticalPods: 10s
+        defaultRuntimeSeccompProfileEnabled: true
+    features:
+        diskQuotaSupport: true
+cluster:
+    token: gusl4b.8gox4t1uempe0kdd
+    etcd:
+        ca:
+            crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJmVENDQVNPZ0F3SUJBZ0lRRThmK0hxTGZDZ2RqQWZUc1hTeHpyekFLQmdncWhrak9QUVFEQWpBUE1RMHcKQ3dZRFZRUUtFd1JsZEdOa01CNFhEVEkxTURreE1USXhOVEEwT1ZvWERUTTFNRGt3T1RJeE5UQTBPVm93RHpFTgpNQXNHQTFVRUNoTUVaWFJqWkRCWk1CTUdCeXFHU000OUFnRUdDQ3FHU000OUF3RUhBMElBQkVTNTVQRDlDeDZXCjYyV2JTMVNvOTFBbzFDTGp0ZGlEdEdPMXY1SEdMNW13dWJJd1hXMDhPTFVZZklGdDR3T0JzeHFoMHdGK2ZMTVgKaGdkZk11MXB1bTZqWVRCZk1BNEdBMVVkRHdFQi93UUVBd0lDaERBZEJnTlZIU1VFRmpBVUJnZ3JCZ0VGQlFjRApBUVlJS3dZQkJRVUhBd0l3RHdZRFZSMFRBUUgvQkFVd0F3RUIvekFkQmdOVkhRNEVGZ1FVd0xTd29MK3IyeXRCCk1kQ2VBcklmSEpaRUN1TXdDZ1lJS29aSXpqMEVBd0lEU0FBd1JRSWdlVWhqVDEzWkZZUEd6OEVyekMyVHZySWYKUCtJODBEaDBHd3psbjU2Z1U2Y0NJUURKSDUxQTAzR0VEU1Z5L1hLa21zejRhVzJOazZqNlgzVytMNzdrSmNPTwpUQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+            key: LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS0tLS0tCk1IY0NBUUVFSUhCcmNHOUdwSTFVVG1CbUNHSkRja2sxb0Y4dE1XZW1QYWtRNDBrV3o4dnRvQW9HQ0NxR1NNNDkKQXdFSG9VUURRZ0FFUkxuazhQMExIcGJyWlp0TFZLajNVQ2pVSXVPMTJJTzBZN1cva2NZdm1iQzVzakJkYlR3NAp0Umg4Z1czakE0R3pHcUhUQVg1OHN4ZUdCMTh5N1dtNmJnPT0KLS0tLS1FTkQgRUMgUFJJVkFURSBLRVktLS0tLQo=
+        extraArgs:
+            election-timeout: "5000"
+            heartbeat-interval: "500"
+            listen-metrics-urls: http://0.0.0.0:2381
+---
+apiVersion: v1alpha1
+kind: DiscoveryServiceConfig
+name: default
+endpoint: https://discovery.talos.dev/
+---
+apiVersion: v1alpha1
+kind: DiscoveryIdentityConfig
+clusterID: tMVlGU5d9EXqwOJ8nZNxKq82gkqmV_Z8Sj4BMsjZFCw=
+clusterSecret: +bNyg/kTEmiFgPNho9+A70YF1QYUA07OsvRknidE5q4=
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+    image: factory.talos.dev/metal-installer/a627a8434561940676dc38abec987116e7b34c8cb44c3b2c972a5c6a2c1825e9:v1.14.7
+provisioning:
+    diskSelector:
+        match: disk.size <= 2400u * GB && !disk.readonly && !disk.cdrom && disk.transport == "virtio"
+    wipe: false
+---
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+    - address: 1.1.1.1
+    - address: 8.8.8.8
+hostDNS:
+    enabled: true
+    forwardKubeDNSToHost: true
+    resolveMemberNames: true
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+mount:
+    secure: true
+---
+apiVersion: v1alpha1
+kind: FilesystemTrimConfig
+interval: 168h0m0s
+---
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+workloadIsolation: false
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: 'off'
+hostname: k8s-control-1
+---
+apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: main
+endpoint: https://192.168.10.167:6443
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+nodeIP: {}
+labels:
+    node-role.kubernetes.io/control-plane: ""
+    node.kubernetes.io/exclude-from-external-load-balancers: ""
+---
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+dnsDomain: cluster.local
+podSubnets:
+    - 172.16.0.0/16
+serviceSubnets:
+    - 172.17.0.0/16
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+issuingCA:
+    cert: |
+        -----BEGIN CERTIFICATE-----
+        MIIBijCCAS+gAwIBAgIQBGS+F4aJBSMHh5L2DPJSnzAKBggqhkjOPQQDAjAVMRMw
+        EQYDVQQKEwprdWJlcm5ldGVzMB4XDTI1MDkxMTIxNTA0OVoXDTM1MDkwOTIxNTA0
+        OVowFTETMBEGA1UEChMKa3ViZXJuZXRlczBZMBMGByqGSM49AgEGCCqGSM49AwEH
+        A0IABMZUAiebQpoiRfMOnUe8CEBzZ3i1r+e+BZrbBpRAsR3AhBaHLr9Eewo1AMWE
+        oMZHj4huzI/LBN6TFf/SZsifXuGjYTBfMA4GA1UdDwEB/wQEAwIChDAdBgNVHSUE
+        FjAUBggrBgEFBQcDAQYIKwYBBQUHAwIwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4E
+        FgQU9+ghGUBEoa3iY2g7f0lAv3/dG1EwCgYIKoZIzj0EAwIDSQAwRgIhAN6OflgP
+        A/AXvyZerVKlsxLLZpInluJoCfNAhpAC+xOHAiEA2D66Aj9l93Qdvm5Ri1necrOg
+        Cesz0M+yciJ2x/Xxmmk=
+        -----END CERTIFICATE-----
+    key: |
+        -----BEGIN EC PRIVATE KEY-----
+        MHcCAQEEIPZ/CO7Ux4lw0fA3xGU1zEtEEqnrzl+biNGhucT52X5noAoGCCqGSM49
+        AwEHoUQDQgAExlQCJ5tCmiJF8w6dR7wIQHNneLWv574FmtsGlECxHcCEFocuv0R7
+        CjUAxYSgxkePiG7Mj8sE3pMV/9JmyJ9e4Q==
+        -----END EC PRIVATE KEY-----
+---
+apiVersion: v1alpha1
+kind: KubePrismConfig
+port: 7445
+---
+apiVersion: v1alpha1
+kind: KubeAggregatorCAConfig
+issuingCA:
+    cert: |
+        -----BEGIN CERTIFICATE-----
+        MIIBYDCCAQagAwIBAgIRAIcxSe4ToPTrF+fG9Bk3/rEwCgYIKoZIzj0EAwIwADAe
+        Fw0yNTA5MTEyMTUwNDlaFw0zNTA5MDkyMTUwNDlaMAAwWTATBgcqhkjOPQIBBggq
+        hkjOPQMBBwNCAASBbs6s4tEUOWEiHNhRmL5pSII+0yelTfMosa8N6F5s3ZgnP3Vh
+        5YT4w8R/0VCbd6JlXK6GkC4CH6v3YGvhAkSQo2EwXzAOBgNVHQ8BAf8EBAMCAoQw
+        HQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCMA8GA1UdEwEB/wQFMAMBAf8w
+        HQYDVR0OBBYEFESjfsThMGhZE3GZJGnDsjYuqF0MMAoGCCqGSM49BAMCA0gAMEUC
+        IQD3jXzFEsdljCYZ1b9wL+HgZSuMBsSmqi2Y0xqJxWSMFAIgPHchMG6/qsh4oJFx
+        6mrID0ikDjbquws/jSoLkXdlZTU=
+        -----END CERTIFICATE-----
+    key: |
+        -----BEGIN EC PRIVATE KEY-----
+        MHcCAQEEIJWrRbXQ5kmKkN9jtNAPl/HQDV89MZsABHQNdH6aaIzuoAoGCCqGSM49
+        AwEHoUQDQgAEgW7OrOLRFDlhIhzYUZi+aUiCPtMnpU3zKLGvDehebN2YJz91YeWE
+        +MPEf9FQm3eiZVyuhpAuAh+r92Br4QJEkA==
+        -----END EC PRIVATE KEY-----
+---
+apiVersion: v1alpha1
+kind: KubeAdmissionControlConfig
+name: PodSecurity
+configuration:
+    apiVersion: pod-security.admission.config.k8s.io/v1alpha1
+    defaults:
+        audit: privileged
+        audit-version: latest
+        enforce: privileged
+        enforce-version: latest
+        warn: privileged
+        warn-version: latest
+    exemptions:
+        namespaces:
+            - kube-system
+        runtimeClasses: []
+        usernames: []
+    kind: PodSecurityConfiguration
+---
+apiVersion: v1alpha1
+kind: KubeAuditPolicyConfig
+configuration:
+    apiVersion: audit.k8s.io/v1
+    kind: Policy
+    rules:
+        - level: Metadata
+---
+apiVersion: v1alpha1
+kind: KubeAuthenticationConfig
+configuration:
+    anonymous:
+        conditions:
+            - path: /livez
+            - path: /readyz
+            - path: /healthz
+        enabled: true
+    jwt: []
+---
+apiVersion: v1alpha1
+kind: KubeAuthorizerConfig
+name: node
+type: Node
+---
+apiVersion: v1alpha1
+kind: KubeAuthorizerConfig
+name: rbac
+type: RBAC
+---
+apiVersion: v1alpha1
+kind: KubeEtcdEncryptionConfig
+config:
+    resources:
+        - providers:
+            - secretbox:
+                keys:
+                    - name: key2
+                      secret: pGcB5Q9026/0xwXuuk8iFSUBxnZ69fd+LUUZEKUVJHQ=
+          resources:
+            - secrets
+---
+apiVersion: v1alpha1
+kind: KubeServiceAccountConfig
+issuer:
+    privateKey: |
+        -----BEGIN RSA PRIVATE KEY-----
+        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
+        -----END RSA PRIVATE KEY-----
+    issuerURL: https://192.168.10.167:6443
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+image: registry.k8s.io/kube-apiserver:v1.36.4
+extraArgs:
+    enable-aggregator-routing: "true"
+certExtraSANs:
+    - 127.0.0.1
+    - 192.168.10.167
+---
+apiVersion: v1alpha1
+kind: KubeControllerManagerConfig
+image: registry.k8s.io/kube-controller-manager:v1.36.4
+extraArgs:
+    bind-address: 0.0.0.0
+---
+apiVersion: v1alpha1
+kind: KubeSchedulerConfig
+image: registry.k8s.io/kube-scheduler:v1.36.4
+config: {}
+extraArgs:
+    bind-address: 0.0.0.0
+---
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+image: registry.k8s.io/kube-proxy:v1.36.4
+config: {}
+---
+apiVersion: v1alpha1
+kind: KubeCoreDNSConfig
+enabled: true
+---
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+enabled: true
+ntp:
+    servers:
+        - time.cloudflare.com
+---
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
+    net.core.bpf_jit_harden: "1"
+    user.max_user_namespaces: "11255"
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_uvm
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_drm
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_modeset
+---
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: containerd
+content: |
+    [plugins."io.containerd.cri.v1.images"]
+      discard_unpacked_layers = false
+    [plugins."io.containerd.cri.v1.runtime"]
+      enable_unprivileged_ports = true
+      enable_unprivileged_icmp = true
+      device_ownership_from_security_context = true
+---
+apiVersion: v1alpha1
+kind: EtcFileConfig
+name: nfsmount.conf
+mode: 0o644
+contents: |
+    [ NFSMount_Global_Options ]
+    nfsvers=4.2
+    hard=True
+    nconnect=16
+    noatime=True
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: cgr.dev
+endpoints:
+    - url: https://cgr.dev
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: docker.io
+endpoints:
+    - url: https://mirror.gcr.io
+    - url: https://registry-1.docker.io
+    - url: https://docker.io
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: factory.talos.dev
+endpoints:
+    - url: https://factory.talos.dev
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: gcr.io
+endpoints:
+    - url: https://gcr.io
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: ghcr.io
+endpoints:
+    - url: https://ghcr.io
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: k8s.gcr.io
+endpoints:
+    - url: https://k8s.gcr.io
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: mcr.microsoft.com
+endpoints:
+    - url: https://mcr.microsoft.com
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: oci.trueforge.org
+endpoints:
+    - url: https://quay.io
+    - url: https://oci.trueforge.org
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: public.ecr.aws
+endpoints:
+    - url: https://public.ecr.aws
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: quay.io
+endpoints:
+    - url: https://quay.io
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: registry-1.docker.io
+endpoints:
+    - url: https://mirror.gcr.io
+    - url: https://registry-1.docker.io
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: registry.k8s.io
+endpoints:
+    - url: https://registry.k8s.io
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: tccr.io
+endpoints:
+    - url: https://oci.trueforge.org
+---
+apiVersion: v1alpha1
+kind: RegistryAuthConfig
+name: docker.io
+username: zachbomb@gmail.com
+password: rxr*xtu4GYF-mkn2fac
+---
+apiVersion: v1alpha1
+kind: RegistryAuthConfig
+name: registry-1.docker.io
+username: zachbomb@gmail.com
+password: rxr*xtu4GYF-mkn2fac
+---
+apiVersion: v1alpha1
+kind: KubeTalosAPIAccessConfig
+allowedRoles:
+    - os:admin
+allowedKubernetesNamespaces:
+    - system-upgrade
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: eth0
+up: true
+addresses:
+    - address: 192.168.10.89/24
+routes:
+    - gateway: 192.168.10.1
+---
+apiVersion: v1alpha1
+kind: Layer2VIPConfig
+name: 192.168.10.167
+link: eth0
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn-ssd
+provisioning:
+    diskSelector:
+        match: disk.transport == "virtio" && disk.size > 1500000000000u && disk.size < 2000000000000u
+    grow: true
+    minSize: 1500GB
+filesystem:
+    type: xfs
