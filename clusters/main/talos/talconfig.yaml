@@ -1,7 +1,7 @@
 clusterName: ${CLUSTERNAME}
 # Variables defined in clusters/main/clusterenv.yaml (SOPS encrypted).
 # renovate: datasource=docker depName=ghcr.io/siderolabs/talosctl
-talosVersion: v1.14.2 # SQ-186 R1: workloadIsolation:false is pinned in patches/security-profile.yaml (keeps in-tree iSCSI/Longhorn working on the 1.14 contract)
+talosVersion: v1.14.7 # SQ-186 R1: workloadIsolation:false is pinned in patches/security-profile.yaml (keeps in-tree iSCSI/Longhorn working on the 1.14 contract)
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: v1.36.4
 endpoint: https://${VIP}:6443
