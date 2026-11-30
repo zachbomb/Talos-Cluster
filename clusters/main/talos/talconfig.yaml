@@ -1,7 +1,7 @@
 clusterName: ${CLUSTERNAME}
 # Variables defined in clusters/main/clusterenv.yaml (SOPS encrypted).
 # renovate: datasource=docker depName=ghcr.io/siderolabs/talosctl
-talosVersion: v1.14.2 # do NOT genconfig/apply with the 1.14 contract until SecurityProfileConfig workloadIsolation:false is pinned (SQ-186 R1, breaks Longhorn iscsi)
+talosVersion: v1.14.2 # SQ-186 R1: workloadIsolation:false is pinned in patches/security-profile.yaml (keeps in-tree iSCSI/Longhorn working on the 1.14 contract)
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: v1.36.4
 endpoint: https://${VIP}:6443
@@ -21,6 +21,7 @@ cniConfig:
     name: none
 patches:
     - '@./patches/all.yaml'
+    - '@./patches/security-profile.yaml'
 nodes:
     # We would adivce to always stick to a "k8s-something-1" style naming scheme
     - hostname: k8s-control-1
@@ -80,18 +81,12 @@ controlPlane:
                     - siderolabs/nvidia-container-toolkit-lts
     machineFiles:
     - content: |
-        [plugins."io.containerd.grpc.v1.cri"]
-          enable_unprivileged_ports = true
-          enable_unprivileged_icmp = true
-        [plugins."io.containerd.grpc.v1.cri".containerd]
-          discard_unpacked_layers = false
-        [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
-          discard_unpacked_layers = false
-        [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.sandbox]
-          type = "io.containerd.runtime.v1.linux"
-          endpoint = "/run/containerd/containerd.sock"
         [plugins."io.containerd.cri.v1.images"]
           discard_unpacked_layers = false
+        [plugins."io.containerd.cri.v1.runtime"]
+          enable_unprivileged_ports = true
+          enable_unprivileged_icmp = true
+          device_ownership_from_security_context = true
       permissions: 0
       path: /etc/cri/conf.d/20-customization.part
       op: create
@@ -130,18 +125,12 @@ worker:
                     - siderolabs/nvidia-container-toolkit-lts
     machineFiles:
     - content: |
-        [plugins."io.containerd.grpc.v1.cri"]
-          enable_unprivileged_ports = true
-          enable_unprivileged_icmp = true
-        [plugins."io.containerd.grpc.v1.cri".containerd]
-          discard_unpacked_layers = false
-        [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
-          discard_unpacked_layers = false
-        [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.sandbox]
-          type = "io.containerd.runtime.v1.linux"
-          endpoint = "/run/containerd/containerd.sock"
         [plugins."io.containerd.cri.v1.images"]
           discard_unpacked_layers = false
+        [plugins."io.containerd.cri.v1.runtime"]
+          enable_unprivileged_ports = true
+          enable_unprivileged_icmp = true
+          device_ownership_from_security_context = true
       permissions: 0
       path: /etc/cri/conf.d/20-customization.part
       op: create

@@ -1,0 +1,9 @@
+# SQ-186 R1. Talos 1.14 adds workload isolation (kubelet + pods in a sandboxed
+# PID/mount namespace). `talosctl gen config` turns it ON for new 1.14 configs,
+# and with it on the in-tree iSCSI path cannot reach the host iscsid, which
+# breaks Longhorn. Pin it OFF explicitly before generating/applying with the
+# 1.14 contract. Same pin as upstream ClusterTool's base patch
+# (trueforge-org/clustertool embed/generic/base/talos/patches/all/60-security.yaml).
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+workloadIsolation: false
