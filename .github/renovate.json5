@@ -2,9 +2,20 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    "github>trueforge-org/truecharts//.github/renovate/main.json5"
+    // TrueCharts moved its shared preset out of the truecharts repo on
+    // 2026-11-18 (commit 49683349); the old path 404s and halted Renovate (#5696).
+    "github>trueforge-org/renovate-config"
   ],
   "packageRules": [
+    {
+      // Sonarr v5 is still a pre-release upstream (every 5.0.0.x is a GitHub
+      // pre-release as of 2026-11-30), but home-operations tags it plainly, so
+      // Renovate offered it as a normal major (PR #5581). Drop this cap once
+      // Sonarr 5 ships a stable release.
+      "matchPackageNames": ["ghcr.io/home-operations/sonarr"],
+      "allowedVersions": "<5",
+      "description": "Stay on stable Sonarr v4 until v5 leaves pre-release."
+    },
     {
       // Longhorn: MANUAL-MERGE ONLY. The 1.11.2 -> 1.12.0 auto-upgrade (PR #4177,
       // June 2026) caused a cluster-wide outage — the instance-manager liveness
