@@ -37,6 +37,8 @@ current-ip-assignments.txt
 offline-devices-audit.csv
 .rootcause/
 clustertool-new
+# Side-by-side ClusterTool binaries during the v4 -> v5 migration (the ^ patterns above are literal, not anchors)
+clustertool_*
 
 # Sidequest/agent worktrees — never commit
 .claude/worktrees/
