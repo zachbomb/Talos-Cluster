@@ -1,2 +1,3 @@
-main-k8s-control-1.yaml
-talosconfig
+# ClusterTool v5 output: rendered machine configs contain ALL cluster secrets. Never commit.
+*
+!.gitignore
