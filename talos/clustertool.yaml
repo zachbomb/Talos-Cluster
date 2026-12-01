@@ -12,7 +12,7 @@ clusterName: main
 # renovate: datasource=docker depName=ghcr.io/siderolabs/talosctl
 talosVersion: v1.14.7
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-kubernetesVersion: v1.36.4
+kubernetesVersion: v1.37.3
 
 nodes:
   - name: k8s-control-1
