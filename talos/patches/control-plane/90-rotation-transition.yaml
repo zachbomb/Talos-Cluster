@@ -15,11 +15,12 @@ config:
       providers:
         - secretbox:
             keys:
-              # first key = used for writes (new); later keys = read-only (old)
+              # Step 3a: the leaked key is gone. Write with Talos's default name key2 (new value);
+              # key3 (same new value) still reads data written during the transition.
+              - name: key2
+                secret: "${ROT_SECRETBOX_NEW}"
               - name: key3
                 secret: "${ROT_SECRETBOX_NEW}"
-              - name: key2
-                secret: "${ROT_SECRETBOX_OLD}"
         - identity: {}
 ---
 apiVersion: v1alpha1
