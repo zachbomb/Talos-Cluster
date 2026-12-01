@@ -1,5 +1,0 @@
-# TEMPORARY (secret rotation after the 2026-11-30 leak). Drop the generated single-key
-# encryption doc so 90-rotation-transition.yaml can replace it whole (list merges append).
-apiVersion: v1alpha1
-kind: KubeEtcdEncryptionConfig
-$patch: delete
