@@ -1,0 +1,44 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# CNPG-I Barman Cloud plugin (https://cloudnative-pg.io/plugin-barman-cloud/docs/installation/).
+# Required by TrueCharts common-2026: CNPG backups / object-store recovery go through this
+# plugin (in-tree Barman removed). Must run in the CNPG operator's namespace; needs
+# CloudNativePG >= 1.30 (we run 1.30.2) and cert-manager (chart creates a self-signed Issuer
+# + client/server Certificates). Additive: no Cluster uses it until its chart is migrated.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: plugin-barman-cloud
+  namespace: cloudnative-pg
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: plugin-barman-cloud
+      version: 0.9.0 # app v0.16.0; the chart supports only the latest plugin point release
+      sourceRef:
+        kind: HelmRepository
+        name: cloudnative-pg
+        namespace: flux-system
+  dependsOn:
+    - name: cloudnative-pg
+      namespace: cloudnative-pg
+    - name: cert-manager
+      namespace: cert-manager
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  values:
+    # Never BestEffort on this single node (see the BestEffort control-plane starvation notes).
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
