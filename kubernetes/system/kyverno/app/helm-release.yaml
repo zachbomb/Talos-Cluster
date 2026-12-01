@@ -203,3 +203,7 @@ spec:
         - '[ServiceMonitor,{{ if .Values.admissionController.serviceMonitor.namespace }}{{ .Values.admissionController.serviceMonitor.namespace }}{{ else }}{{ template "kyverno.namespace" . }}{{ end }},{{ template "kyverno.reports-controller.name" . }}]'
         - '[Secret,{{ include "kyverno.namespace" . }},{{ template "kyverno.admission-controller.serviceName" . }}.{{ template "kyverno.namespace" . }}.svc.*]'
         - '[Secret,{{ include "kyverno.namespace" . }},{{ template "kyverno.cleanup-controller.name" . }}.{{ template "kyverno.namespace" . }}.svc.*]'
+    existingImagePullSecrets:
+      # Registry auth for the CEL image.GetMetadata() lookups in MutatingPolicy resolve-image-to-digest
+      # (kubernetes/core/kyverno-policies). Renders --imagePullSecrets=regcred-dockerhub on the admission controller.
+      - regcred-dockerhub
