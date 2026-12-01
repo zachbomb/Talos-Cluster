@@ -34,7 +34,7 @@ spec:
     busyboxImage:
       repository: busybox
       pullPolicy: IfNotPresent
-      tag: "1.37.0"
+      tag: "1.38.0"
     TZ: America/Los_Angeles
     credentials:
       s3:
