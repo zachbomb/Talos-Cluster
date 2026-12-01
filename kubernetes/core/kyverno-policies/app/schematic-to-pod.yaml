@@ -18,6 +18,10 @@ spec:
   evaluation:
     admission:
       enabled: true
+    # Admission-only, like the old ClusterPolicy (background: false). Background scans
+    # report "fail: mutation is not applied" for every pod the mutation wouldn't change.
+    background:
+      enabled: false
     mutateExisting:
       enabled: false
   matchConstraints:
