@@ -56,3 +56,6 @@ kubernetes/**/bootstrap-values.yaml.ct
 *kubeconfig
 talos/clusterconfig
 talos/talconfig.json
+
+# Leftovers of the pre-v5 layout (old generated Talos configs incl. secrets). Never commit.
+clusters/
