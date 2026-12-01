@@ -27,6 +27,27 @@ secret_path_re='^kubernetes/.*values\.ya?ml$|\.secret\.ya?ml$|\.sops\.ya?ml$|^ta
 staged=$(git diff --cached --name-only --diff-filter=ACM || true)
 [ -z "$staged" ] && exit 0
 
+# Hard block (2026-11-30 leak, e5a349059): rendered Talos output and any plaintext
+# machine config / talosconfig, wherever it is staged. These carry the cluster PKI
+# private keys, so there is no "encrypt it" fix: they must never be committed.
+blocked=""
+for f in $staged; do
+    case "$f" in talos/generated/*|*/generated/talosconfig|*talsecret*) blocked="$blocked $f"; continue;; esac
+    blob=$(git show ":$f" 2>/dev/null | head -c 200000 || true)
+    if printf '%s' "$blob" | grep -q 'ENC\[AES256_GCM'; then continue; fi
+    if printf '%s' "$blob" | grep -Eq '^(machine|cluster):' && printf '%s' "$blob" | grep -Eq '^ +(key|token|secretboxEncryptionSecret): [A-Za-z0-9+/=_.-]{20,}'; then
+        blocked="$blocked $f"
+    elif printf '%s' "$blob" | grep -Eq '^contexts:' && printf '%s' "$blob" | grep -Eq '^ +key: [A-Za-z0-9+/=]{40,}'; then
+        blocked="$blocked $f"
+    fi
+done
+if [ -n "$blocked" ]; then
+    echo "✖ pre-commit: refusing plaintext Talos machine config / talosconfig / secrets:"
+    for f in $blocked; do echo "    $f"; done
+    echo "  These contain cluster private keys. Unstage them (git restore --staged <file>)."
+    exit 1
+fi
+
 secret_files=$(printf '%s\n' "$staged" | grep -E "$secret_path_re" || true)
 [ -z "$secret_files" ] && exit 0
 
