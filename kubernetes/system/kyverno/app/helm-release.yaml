@@ -75,6 +75,17 @@ spec:
           limits:
             cpu: 200m
             memory: 512Mi
+      rbac:
+        clusterRole:
+          extraResources:
+            - apiGroups:
+                - ""
+              resources:
+                - pods/binding
+              verbs:
+                - get
+                - list
+                - watch
     admissionController:
       replicas: 1
       # #157 recurring cold-start deadlock: on reboot a VolSync mover storm (500m each)
@@ -101,6 +112,14 @@ spec:
             - apiGroups: [""]
               resources: [ingresses, pods, nodes]
               verbs: [get, create, update, delete]
+            - apiGroups:
+                - ""
+              resources:
+                - pods/binding
+              verbs:
+                - get
+                - list
+                - watch
     config:
       resourceFilters:
         - '[Event,*,*]'
