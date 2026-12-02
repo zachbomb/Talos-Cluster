@@ -189,9 +189,13 @@ spec:
             VPN_TYPE: openvpn
             OPENVPN_USER: ${NORD_VPN_USER}
             OPENVPN_PASSWORD: ${NORD_VPN_PASS}
-            # Pinned to specific US servers rather than SERVER_COUNTRIES purely for
-            # stability - a fixed set gluetun can fail over between. All five are in
-            # gluetun's bundled servers.json.
+            # Country filter, NOT a hostname pin. Until 2026-12-01 this pinned
+            # us5099/5100/5102/5103/5104 - NordVPN retired all five (NXDOMAIN), and
+            # gluetun kept dialling their stale bundled IPs: TLS handshake timeouts,
+            # firewall closed, every tracker "Host not found" for ~21h. A pin has no
+            # fallback when the whole set dies; a country lets gluetun rotate, and
+            # UPDATER_PERIOD refreshes the bundled (Dec 2024) server list so dead
+            # servers drop out instead of being retried forever.
             #
             # RETRACTION: an earlier revision of this comment claimed NordVPN
             # "silently drops peer traffic" on non-P2P servers and presented this
@@ -213,7 +217,8 @@ spec:
             # is no inbound peer port. That limits seeding and hard-to-reach peers,
             # but SQ-64 measured downloads at 0.1-2 MB/s without one, so it does not
             # prevent downloading. See SQ-63 if torrents become a priority.
-            SERVER_HOSTNAMES: "us5099.nordvpn.com,us5100.nordvpn.com,us5102.nordvpn.com,us5103.nordvpn.com,us5104.nordvpn.com"
+            SERVER_COUNTRIES: "United States"
+            UPDATER_PERIOD: "24h"
             FIREWALL: "on"
             FIREWALL_OUTBOUND_SUBNETS: "192.168.10.0/24"
             # The chart leaves this "on", which makes gluetun log:
