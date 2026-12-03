@@ -195,6 +195,14 @@ spec:
         # keys unless overridden (rendered as the 8Gi tmpfs again without it).
         type: pvc
         size: 32Gi
+        # Scratch data: keep Longhorn's nightly trim but stay OUT of the `default`
+        # group's daily snapshot job. 14 retained snapshots pinned deleted segments,
+        # so this 32Gi volume held 103Gi on ssd-hot (2026-12-02). With `source`,
+        # Longhorn syncs these PVC labels onto the volume, and any explicit job
+        # label keeps it from being auto-added back to `default`.
+        labels:
+          recurring-job.longhorn.io/source: enabled
+          recurring-job.longhorn.io/trim: enabled
         mountPath: /transcode
         targetSelector:
           main:
