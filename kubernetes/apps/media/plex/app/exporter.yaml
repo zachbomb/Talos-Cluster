@@ -31,6 +31,23 @@ spec:
         - name: exporter
           # renovate: datasource=docker depName=ghcr.io/jsclayton/prometheus-plex-exporter
           image: ghcr.io/jsclayton/prometheus-plex-exporter:latest@sha256:18ef1b2197efbcb75bd7276380955760995f10a9fbe55106809a6fcff91c2940
+          # The exporter exits (code 1) whenever Plex is unreachable: at startup
+          # ("connect: operation not permitted" = Cilium, plex Service has no ready
+          # endpoint) and when its websocket drops on a Plex restart. Every Plex
+          # rollout cost ~5 kubelet restarts + CrashLoopBackOff (2026-12-01..03).
+          # Supervise in-container instead: wait for /identity (unauthenticated),
+          # run, repeat. `$$` = literal `$` through Flux envsubst.
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              trap 'kill $$pid 2>/dev/null; exit 0' TERM INT
+              while true; do
+                until wget -q -T 5 -O /dev/null http://plex:32400/identity; do sleep 10; done
+                /prometheus-plex-exporter & pid=$$!
+                wait $$pid
+                echo "plex-exporter exited ($$?); waiting for Plex" >&2
+                sleep 5
+              done
           env:
             - name: PLEX_SERVER
               value: http://plex:32400
@@ -39,11 +56,18 @@ spec:
           ports:
             - name: metrics
               containerPort: 9000
+          # Alive = serving metrics, OR legitimately waiting because Plex is down
+          # (a plain tcpSocket probe would kill the wait loop during a long Plex
+          # outage and bring the restarts back).
           livenessProbe:
-            tcpSocket:
-              port: metrics
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - nc -z -w 2 127.0.0.1 9000 || ! wget -q -T 3 -O /dev/null http://plex:32400/identity
             initialDelaySeconds: 15
             periodSeconds: 30
+            timeoutSeconds: 8
           readinessProbe:
             tcpSocket:
               port: metrics
