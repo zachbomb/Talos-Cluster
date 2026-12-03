@@ -141,6 +141,16 @@ spec:
     addons:
       codeserver:
         enabled: true
+        # Without this the codeserver sidecar inherits the main container's 512Mi request.
+        # Measured 7d max ~100-125Mi (2026-12-02). Must sit under `container:` (see tunarr).
+        container:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
         service:
           enabled: false
         ingress:

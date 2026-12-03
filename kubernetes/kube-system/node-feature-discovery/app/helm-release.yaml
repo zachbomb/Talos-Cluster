@@ -26,6 +26,11 @@ spec:
       strategy: rollback
       retries: 3
   values:
+    master:
+      resources:
+        requests:
+          cpu: 20m  # chart default 100m; 7d p95 2m (2026-12-02)
+          memory: 128Mi
     worker:
       config:
         core:

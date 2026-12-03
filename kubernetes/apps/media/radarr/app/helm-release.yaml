@@ -67,6 +67,19 @@ spec:
     workload:
       exportarr:
         enabled: false
+      main:
+        podSpec:
+          containers:
+            exportarr:
+              # The sidecar inherits the top-level resources (512Mi) unless overridden.
+              # Measured 7d max 12-129Mi (2026-12-02); 512Mi each x6 was ~2.3Gi of dead reservation.
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 128Mi
+                limits:
+                  cpu: 250m
+                  memory: 512Mi
     service:
       main:
         enabled: true

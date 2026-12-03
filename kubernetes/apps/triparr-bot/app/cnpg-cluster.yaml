@@ -46,7 +46,7 @@ spec:
   resources:
     requests:
       memory: "512Mi"
-      cpu: "250m"
+      cpu: "100m"  # 7d p95 80m (2026-12-02)
     limits:
       memory: "1Gi"
       cpu: "1000m"

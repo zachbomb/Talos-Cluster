@@ -28,3 +28,8 @@ spec:
       retries: 3
   uninstall:
     keepHistory: false
+  values:
+    resources:
+      requests:
+        cpu: 20m  # chart default 100m; 7d p95 4m (2026-12-02)
+        memory: 200Mi

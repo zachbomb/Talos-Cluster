@@ -56,7 +56,7 @@ spec:
       # Right-sized 2026-07-21: reserved 500m, used ~23m at idle. 200m covers JVM
       # GC/scan bursts for scheduling; the 2-core limit still absorbs real analysis load.
       requests:
-        cpu: 200m
+        cpu: 50m  # 7d p95 24m (2026-12-02)
         memory: 2Gi
       limits:
         cpu: "2"

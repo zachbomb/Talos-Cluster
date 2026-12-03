@@ -112,7 +112,8 @@ spec:
           metallb.io/loadBalancerIPs: "${MYSPEED_IP}"
       resources:
         requests:
-          cpu: 250m
+          # 7d p95 6m (2026-12-02); boot is covered by the 200s startupProbe below.
+          cpu: 100m
           memory: 512Mi
         limits:
           # Memory only. A CPU limit throttles n8n's Node boot on a control-plane
