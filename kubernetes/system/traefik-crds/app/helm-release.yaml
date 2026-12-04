@@ -17,8 +17,14 @@ spec:
       interval: 15m
   timeout: 20m
   maxHistory: 3
+  # 2026-12-03: disabled (was warn). The upstream traefik HelmRelease
+  # (core/traefik, install/upgrade crds: CreateReplace) owns and upgrades every
+  # Traefik + Gateway API CRD, so this 3.5.1 release always "drifts" against its
+  # stale copy (~155 DriftDetected events / 2h). Do NOT delete or let this
+  # release uninstall: its CRDs are Helm-templated, so an uninstall deletes
+  # every IngressRoute/Middleware. Never bump/remediate it either (downgrade).
   driftDetection:
-    mode: warn
+    mode: disabled
   install:
     createNamespace: true
     remediation:

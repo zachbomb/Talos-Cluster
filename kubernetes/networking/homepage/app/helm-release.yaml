@@ -35,7 +35,7 @@ spec:
           containers:
             main:
               env:
-                HOMEPAGE_ALLOWED_HOSTS: homepage.${BASE_DOMAIN},${HOMEPAGE_IP}:10352
+                HOMEPAGE_ALLOWED_HOSTS: homepage.${BASE_DOMAIN},${HOMEPAGE_IP}:10352,homepage.networking.svc:10352
     ingress:
       main:
         enabled: true

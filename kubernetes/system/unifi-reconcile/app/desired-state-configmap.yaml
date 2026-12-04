@@ -15,8 +15,12 @@ data:
     firewall_policies:
       # 2026-05-26: VPN→LAN was blocked after UDM reboot resurrected this rule
       # even though it was disabled in the March 2026 audit. Today's stall.
-      - id: "679a67c77083f51daf59dde9"
-        name: "Block WG to Networks (ddc5→ddc2)"
+      # 2026-12-03: a UniFi Network update re-keyed every policy to a UUID and
+      # split this rule into 4 zone-pair copies, all named "Block WG to Networks";
+      # the old id 404'd and failed every run from 2026-11-05. Match by exact
+      # name now (every policy with that name), so the next re-key can't break it.
+      - match_name: "Block WG to Networks"
+        name: "Block WG to Networks (all zone pairs)"
         expected_enabled: false
 
     network_configs:
@@ -59,7 +63,7 @@ data:
     import sys
     import urllib.error
     import urllib.request
-    from datetime import datetime
+    from datetime import datetime, timezone
 
     import yaml
 
@@ -111,22 +115,32 @@ data:
 
 
     def reconcile_firewall_policy(entry):
-        obj_id = entry["id"]
         name = entry["name"]
         expected_enabled = entry["expected_enabled"]
         try:
-            current = unwrap(api(f"v2/api/site/default/firewall-policies/{obj_id}"))
-            if current.get("enabled") != expected_enabled:
-                drift_events.append(
-                    f"firewall_policy `{name}`: enabled "
-                    f"{current.get('enabled')} → {expected_enabled}"
-                )
-                current["enabled"] = expected_enabled
-                api(
-                    f"v2/api/site/default/firewall-policies/{obj_id}",
-                    method="PUT",
-                    body=current,
-                )
+            if "match_name" in entry:
+                # Every policy with this exact name; zero matches is an error
+                # (renamed or deleted), not silent success.
+                allp = api("v2/api/site/default/firewall-policies")
+                allp = allp if isinstance(allp, list) else allp.get("data", [])
+                targets = [p for p in allp if p.get("name") == entry["match_name"]]
+                if not targets:
+                    raise LookupError(f"no policy named {entry['match_name']!r}")
+            else:
+                targets = [unwrap(api(f"v2/api/site/default/firewall-policies/{entry['id']}"))]
+            for current in targets:
+                if current.get("enabled") != expected_enabled:
+                    obj_id = current["_id"]
+                    drift_events.append(
+                        f"firewall_policy `{name}` ({obj_id}): enabled "
+                        f"{current.get('enabled')} → {expected_enabled}"
+                    )
+                    current["enabled"] = expected_enabled
+                    api(
+                        f"v2/api/site/default/firewall-policies/{obj_id}",
+                        method="PUT",
+                        body=current,
+                    )
         except Exception as e:
             errors.append(f"firewall_policy `{name}`: {e}")
 
@@ -180,7 +194,8 @@ data:
 
 
     def post_discord(content):
-        if not DISCORD_WEBHOOK:
+        # The secret still holds a REPLACE_ME placeholder: skip, don't error.
+        if not DISCORD_WEBHOOK.startswith("http"):
             print("DISCORD_WEBHOOK_URL not set, skipping notification")
             return
         try:
@@ -207,7 +222,7 @@ data:
         for entry in desired.get("port_forwards", []):
             reconcile_port_forward(entry)
 
-        ts = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+        ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
         if drift_events or errors:
             msg_lines = [f"**UniFi reconcile {ts}**"]
             if drift_events:

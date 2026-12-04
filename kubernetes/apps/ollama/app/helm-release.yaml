@@ -255,7 +255,9 @@ spec:
         # quality-only A/B) beside the existing roster. Longhorn online expansion;
         # the live PVC was patched to 100Gi the same day so Helm and the bound
         # PVC agree (see the 50→60 note above for why a mismatch fails).
-        size: 100Gi
+        # Bumped 100Gi → 130Gi 2026-12-03: 94% full (92G of 99G, no orphaned
+        # blobs). Same procedure: live PVC patched first, then this value.
+        size: 130Gi
         mountPath: /root/.ollama
         volsync:
           - name: config
