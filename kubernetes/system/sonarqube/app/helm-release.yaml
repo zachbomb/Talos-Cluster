@@ -12,7 +12,7 @@ spec:
     spec:
       chart: sonarqube
       # renovate: datasource=helm depName=sonarqube registryUrl=https://SonarSource.github.io/helm-chart-sonarqube
-      version: "2026.5.1008"
+      version: "2026.6.1000"
       sourceRef:
         kind: HelmRepository
         name: sonarsource
