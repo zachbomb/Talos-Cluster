@@ -10,7 +10,7 @@ clusterName: main
 # Keep in sync with kubernetes/flux-system/flux/upgradesettings.yaml (system-upgrade-controller):
 # bumping THAT file upgrades and reboots the node.
 # renovate: datasource=docker depName=ghcr.io/siderolabs/talosctl
-talosVersion: v1.14.7
+talosVersion: v1.14.8
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: v1.36.4
 
