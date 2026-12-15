@@ -46,7 +46,7 @@ spec:
     alpineImage:
       repository: alpine
       pullPolicy: IfNotPresent
-      tag: "3.24"
+      tag: "3.25"
     persistence:
       config:
         size: 25Gi
