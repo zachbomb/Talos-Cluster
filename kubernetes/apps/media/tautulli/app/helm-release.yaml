@@ -30,7 +30,7 @@ spec:
     image:
       repository: ghcr.io/tautulli/tautulli
       pullPolicy: IfNotPresent
-      tag: v2.19.1
+      tag: v2.19.2
     securityContext:
       container:
         readOnlyRootFilesystem: false
