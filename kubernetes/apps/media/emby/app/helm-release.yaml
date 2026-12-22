@@ -28,7 +28,7 @@ spec:
     image:
       repository: ghcr.io/home-operations/emby
       pullPolicy: IfNotPresent
-      tag: 4.10.2.0
+      tag: 4.10.3.0
     # Image for the fix-run-permissions init container (selected via its
     # `imageSelector`); a container-level `image:` is not part of the chart schema.
     busyboxImage:
